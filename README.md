@@ -1,12 +1,12 @@
 # ShortParse · 短视频解析
 
-> 双击打开，直接进入官网 <https://shortparse.dpdns.org/> 的**无边框桌面窗口**：没有浏览器边框、地址栏、工具栏、标签栏和菜单栏，网页内容铺满整个窗口。
+> 双击打开，直接进入官网 <https://shortparse.dpdns.org/> 的**桌面窗口**：顶部保留 32px 白色标题栏条与 Windows 原生「最小化 / 还原 / 关闭」按钮，没有浏览器边框、地址栏、工具栏、标签栏和菜单栏。
 >
-> 当前版本：**v1.5.1Beta** ｜ 适用系统：Windows 10 / 11（64 位） ｜ 安装包约 70.9 MB
+> 当前版本：**v1.5.1** ｜ 适用系统：Windows 10 / 11（64 位） ｜ 安装包约 70.9 MB
 
 支持平台（官网页面内使用）：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · TikTok · X（Twitter） · Instagram · 今日头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑
 
-**[⬇️ 安装包与校验](#十附录安装包与校验)**　·　[📋 v1.5.1Beta 更新说明](更新说明-v1.5.1Beta.md)
+**[⬇️ 安装包与校验](#十附录安装包与校验)**　·　[📋 v1.5.1 更新说明](更新说明-v1.5.1.md)
 
 ---
 
@@ -27,21 +27,21 @@
 
 ## 一、这个版本是什么
 
-**ShortParse v1.5.1Beta** 是一个极简的**无边框网页外壳**：
+**ShortParse v1.5.1** 是一个极简的**桌面网页外壳**（顶部为 Windows 原生标题栏条与窗口按钮）：
 
 - 启动后加载随包携带的 `web/index.html`，页面里用整屏 `iframe` 显示官网 <https://shortparse.dpdns.org/>。
 - 没有浏览器边框、地址栏、工具栏、标签栏和菜单栏，打开就是网页本身。
-- 不再内置 PHP 解析服务、yt-dlp、本地数据库和旧版界面，只保留加载网页所需的资源；安装包从旧版的 106.7 MB 减到 **70.9 MB**。
+- 不再内置 PHP 解析服务、yt-dlp、本地数据库和旧版界面，只保留加载网页所需的资源；安装包从旧版的 106.7 MB 减到 **70.9 MB**。安卓端同样只保留内嵌官网的 WebView 壳。
 
 | | 桌面版（exe） | 网页版（浏览器） |
 |---|---|---|
 | 打开方式 | 双击桌面 / 开始菜单的 **ShortParse** 图标 | 浏览器打开部署地址，或双击 `web/index.html` |
-| 界面形态 | 独立无边框窗口，没有地址栏、标签栏 | 浏览器正常标签页 |
-| 窗口控制 | 右上角悬停显示「最小化 / 最大化 / 关闭」，顶部可拖动 | 浏览器自带 |
+| 界面形态 | 独立桌面窗口，顶部为原生标题栏条，没有地址栏、标签栏 | 浏览器正常标签页 |
+| 窗口控制 | 系统原生「最小化 / 还原 / 关闭」按钮，标题栏条可拖动 | 浏览器自带 |
 | 安装 | 需要安装（用户级，不需要管理员） | 无需安装 |
 | 网络 | 需要联网加载官网 | 需要联网 |
 
-> 两个版本显示的是同一个官网页面；桌面版的区别只在于用独立无边框窗口承载它。
+> 两个版本显示的是同一个官网页面；桌面版的区别只在于用独立桌面窗口承载它。
 
 ---
 
@@ -49,7 +49,7 @@
 
 ### 2.1 安装
 
-1. 双击 `ShortParse-Setup-1.5.1Beta.exe`（下载位置见[文末](#十附录安装包与校验)）
+1. 双击 `ShortParse-Setup-1.5.1.exe`（下载位置见[文末](#十附录安装包与校验)）
 2. 若弹出「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**（本程序没有购买代码签名证书，属于正常提示）
 3. 一路「下一步」。安装位置默认是：
 
@@ -89,12 +89,12 @@
 
 | 操作 | 方式 |
 |---|---|
-| 拖动窗口 | 按住顶部左侧的拖动条（窗口宽度 46% × 高 22px）拖动 |
-| 最大化 / 还原 | 双击顶部拖动条，或悬停右上角点「最大化 / 还原」按钮 |
-| 最小化 / 关闭 | 鼠标移到右上角热区（约 38×36px），浮出「最小化 / 最大化 / 关闭」按钮 |
+| 拖动窗口 | 按住窗口顶部白色标题栏条（高 32px，右上角按钮区域除外）拖动 |
+| 最大化 / 还原 | 双击标题栏条，或点击右上角系统「还原 / 最大化」按钮 |
+| 最小化 / 关闭 | 点击右上角系统「最小化 / 关闭」按钮（关闭按钮悬停为红色） |
 | 全屏 | `F11` 切换全屏 |
 | 刷新 | `F5` 或 `Ctrl+R` |
-| 关闭窗口 | 右上角「关闭」按钮，或 `Alt+F4` |
+| 关闭窗口 | 右上角系统「关闭」按钮，或 `Alt+F4` |
 
 - 窗口位置、尺寸、是否最大化会自动记忆，下次打开恢复原样；若保存的位置已不在当前屏幕范围内，会自动回到默认位置。
 - 程序为单实例：已经打开时再次双击图标，会激活已有窗口而不是开第二个。
@@ -126,11 +126,11 @@
 
 启动页 3.5 秒后会提示网络较慢，15 秒超时才会显示失败页，属正常等待时间。
 
-**Q2：窗口没有边框，找不到关闭按钮**
-这是无边框设计的默认状态：把鼠标移到**窗口右上角**，会浮出「最小化 / 最大化 / 关闭」三个按钮；也可以直接按 `Alt+F4` 关闭。
+**Q2：窗口按钮在哪里**
+窗口顶部有一条 32px 高的白色标题栏条，右上角是 Windows 原生「最小化 / 还原 / 关闭」三个按钮，按钮始终显示、可直接点击；也可以按 `Alt+F4` 关闭；`F11` 可切换全屏。
 
 **Q3：窗口拖不动 / 位置不能移动**
-只有顶部左侧的拖动条区域（宽 46% × 高 22px）可以拖动窗口；网页内容和右上角按钮区域不可拖动。双击拖动条可最大化或还原。
+按住顶部白色标题栏条即可拖动窗口（右上角原生按钮区域除外），双击标题栏条可最大化或还原；网页内容区域不可拖动。
 
 **Q4：双击桌面图标没反应，或没有出现新窗口**
 程序是单实例的：如果已经有一个 ShortParse 在运行（包括最小化到任务栏），会直接激活它。任务管理器里结束残留的 `ShortParse.exe` 后重试；日志在 `%APPDATA%\ShortParse\shortparse.log`。
@@ -148,7 +148,7 @@
 在页面内触发下载时会弹出系统另存为对话框，默认目录是 `下载\ShortParse`，也可以改到其他目录。若没有弹出对话框，多半是页面使用了内嵌播放 / 站内保存逻辑，请以页面提示为准。
 
 **Q8：为什么安装包里没有 PHP、yt-dlp、本地解析服务？**
-v1.5.1Beta 起解析与下载能力全部由内嵌官网提供，桌面端只保留网页加载所需资源，因此不再内置本地 PHP 运行时、yt-dlp 与数据库。旧版相关文件已归档在 `../_archive/short-videos-legacy-20261221/`，没有永久删除。
+v1.5.1 起解析与下载能力全部由内嵌官网提供，桌面端只保留网页加载所需资源，因此不再内置本地 PHP 运行时、yt-dlp 与数据库。旧版相关文件已归档在 `../_archive/short-videos-legacy-20261221/`，没有永久删除。
 
 **Q9：卸载后还有残留吗？**
 卸载程序会删除安装目录与桌面 / 开始菜单快捷方式；`%APPDATA%\ShortParse` 会保留（体积很小），需要清除日志、窗口状态、网页缓存和登录态时手动删除该目录即可。
@@ -195,10 +195,9 @@ python -m http.server 8921
 ```
 short-videos/
 ├─ desktop/
-│  ├─ main.js              # Electron 主进程：无边框窗口、窗控 IPC、外链/下载/权限、崩溃兜底
-│  └─ preload.js           # 预加载：只向页面暴露最小化的窗口控制接口 spDesktop
+│  └─ main.js              # Electron 主进程：原生标题栏窗口、外链/下载/权限、崩溃兜底
 ├─ web/
-│  ├─ index.html           # 内嵌官网页面：启动遮罩 + iframe + 失败兜底 + 壳内窗控
+│  ├─ index.html           # 内嵌官网页面：标题栏拖动条 + 启动遮罩 + iframe + 失败兜底
 │  ├─ favicon.svg
 │  └─ README.md            # 网页版部署与参数说明
 ├─ build/icon.ico          # 应用与安装包图标
@@ -206,9 +205,9 @@ short-videos/
 ├─ tools/pack.js           # 打包脚本（白名单收文件 + 裁剪 Electron 运行时）
 ├─ package.json
 ├─ package-lock.json
-├─ dist/                   # 打包输出（ShortParse-win32-x64 / ShortParse-Setup-1.5.1Beta.exe）
+├─ dist/                   # 打包输出（ShortParse-win32-x64 / ShortParse-Setup-1.5.1.exe）
 ├─ README.md               # 本文件
-├─ 更新说明-v1.5.1Beta.md   # 当前版本更新说明
+├─ 更新说明-v1.5.1.md   # 当前版本更新说明
 └─ LICENSE
 ```
 
@@ -221,7 +220,7 @@ short-videos/
 ├─ locales\（仅保留 zh-CN.pak、en-US.pak）
 └─ resources\
    └─ app\                       ← 网页壳源码
-      ├─ desktop\（main.js / preload.js）
+      ├─ desktop\（main.js）
       ├─ web\（index.html / favicon.svg）
       ├─ build\icon.ico
       ├─ package.json
@@ -251,11 +250,11 @@ npm start
 # 生成 dist\ShortParse-win32-x64\
 node tools/pack.js
 
-# 生成 dist\ShortParse-Setup-1.5.1Beta.exe
+# 生成 dist\ShortParse-Setup-1.5.1.exe
 "C:\Program Files (x86)\NSIS\makensis.exe" -DROOT="<绝对路径>\short-videos" installer\ShortParse.nsi
 ```
 
-打包只收进运行必需的 7 个文件（`desktop/main.js`、`desktop/preload.js`、`web/index.html`、`web/favicon.svg`、`package.json`、`build/icon.ico`、`LICENSE`），并裁剪 Electron 运行时：语言包只保留 `zh-CN.pak` / `en-US.pak`，同时移除 `resources/default_app.asar`（合计约省 39.3 MB）。
+打包只收进运行必需的 6 个文件（`desktop/main.js`、`web/index.html`、`web/favicon.svg`、`package.json`、`build/icon.ico`、`LICENSE`），并裁剪 Electron 运行时：语言包只保留 `zh-CN.pak` / `en-US.pak`，同时移除 `resources/default_app.asar`（合计约省 39.3 MB）。
 
 ### 7.4 版本号在哪里改
 
@@ -269,9 +268,9 @@ node tools/pack.js
 
 ### 7.5 发版检查
 
-1. 按 7.3 打包，确认安装包大小与 SHA-256（`certutil -hashfile "ShortParse-Setup-1.5.1Beta.exe" SHA256`）。
-2. 核对版本资源：`ProductVersion` / `FileVersion` 均为 `1.5.1Beta`。
-3. 实际启动一次：页面正常进入内嵌官网，右上角窗控可显示并最大化 / 还原。
+1. 按 7.3 打包，确认安装包大小与 SHA-256（`certutil -hashfile "ShortParse-Setup-1.5.1.exe" SHA256`）。
+2. 核对版本资源：`ProductVersion` / `FileVersion` 均为 `1.5.1`。
+3. 实际启动一次：页面正常进入内嵌官网，顶部白色标题栏条与右上角原生按钮正常显示，最大化 / 还原 / 最小化 / 关闭均可用。
 4. 同步安装包到工作区根目录与 `Desktop\short-videos\release\`，并同步更新说明文档。
 5. 更新 `更新说明-v<版本>.md` 中的变更内容、安装包大小、SHA-256 与验证记录。
 
@@ -279,12 +278,12 @@ node tools/pack.js
 
 ## 八、从旧版本迁移
 
-- 旧版桌面版（v1.5.0 及更早，内置 PHP 与 yt-dlp）与 v1.5.1Beta 使用同一个安装目录和卸载注册表项：
-  - **建议先在「设置 → 应用」中卸载旧版，再安装 `ShortParse-Setup-1.5.1Beta.exe`**，避免旧版残留的 `api/`、`runtime/`、`storage/` 等文件继续占用磁盘。
+- 旧版桌面版（v1.5.0 及更早，内置 PHP 与 yt-dlp）与 v1.5.1 使用同一个安装目录和卸载注册表项：
+  - **建议先在「设置 → 应用」中卸载旧版，再安装 `ShortParse-Setup-1.5.1.exe`**，避免旧版残留的 `api/`、`runtime/`、`storage/` 等文件继续占用磁盘。
   - 直接覆盖安装也可用，但安装后建议手动检查安装目录，删除不再使用的旧文件。
 - 旧版里保存的 Cookie / `cookies.txt` / 本地配置不再被使用，页面能力与账号体系由内嵌官网提供。
 - 旧版 PHP 服务端、yt-dlp、旧界面与相关资源已完整归档在工作区 `_archive\short-videos-legacy-20261221\`，未永久删除。
-- 安卓端旧代码保存在 `android/`，自本版本起不再作为主要交付形态。
+- 安卓端已同步为内嵌官网的 WebView 壳（v1.5.1，`versionCode=7`）：支持站内跳转、站外浏览器打开、系统下载、分享文本直达解析页与离线错误兜底；旧本地解析代码归档在 `_archive\android-legacy-20261223\`。
 
 ---
 
@@ -303,25 +302,27 @@ node tools/pack.js
 
 | 文件 | 适用 | 大小 |
 |---|---|---|
-| **ShortParse-Setup-1.5.1Beta.exe** | Windows 10 / 11（64 位） | 74,346,838 B（约 70.9 MB） |
+| **ShortParse-Setup-1.5.1.exe** | Windows 10 / 11（64 位） | 74,345,133 B（约 70.9 MB） |
+| **ShortParse-Android-1.5.1.apk** | Android 6.0+（API 23+） | 87,261 B（约 85 KB） |
 
 安装包同时保存在：
 
-- `short-videos\dist\ShortParse-Setup-1.5.1Beta.exe`
-- 工作区根目录 `ShortParse-Setup-1.5.1Beta.exe`
-- `Desktop\short-videos\release\ShortParse-Setup-1.5.1Beta.exe`
-- 历史安装包（v1.5.0、v1.6.0 等）在 `_archive\old-installers-20261221\`
+- `short-videos\dist\ShortParse-Setup-1.5.1.exe`
+- 工作区根目录 `ShortParse-Setup-1.5.1.exe`
+- `Desktop\short-videos\release\ShortParse-Setup-1.5.1.exe`
+- 历史安装包（v1.4.1、v1.5.0、v1.6.0 等）在 `_archive\`
 
 ### 文件校验（可选，确认没被篡改）
 
 | 文件 | SHA-256 |
 |---|---|
-| `ShortParse-Setup-1.5.1Beta.exe` | `accf3fbb38e52f03544a44c5cf8307ec9bc74a6a4f7bd2a96f0eff9761589709` |
+| `ShortParse-Setup-1.5.1.exe` | `fa733925d1ac5c3aa85957eca0d3617508f5116227f4113a291c11d108017b57` |
+| `ShortParse-Android-1.5.1.apk` | `5292e7c6cc42451188acbcd17e9310b8d99e68be21cdf25a011950259300d9eb` |
 
 Windows 命令行：
 
 ```bat
-certutil -hashfile "ShortParse-Setup-1.5.1Beta.exe" SHA256
+certutil -hashfile "ShortParse-Setup-1.5.1.exe" SHA256
 ```
 
 输出应该和上表中的那一长串**完全一致**。
@@ -330,11 +331,12 @@ certutil -hashfile "ShortParse-Setup-1.5.1Beta.exe" SHA256
 
 | | 版本 | 说明 |
 |---|---|---|
-| 桌面版 | **v1.5.1Beta**（2026-12-22） | 极简无边框桌面壳：启动直接内嵌官网，无浏览器边框 / 地址栏 / 工具栏 / 标签栏；移除 PHP 后端与 yt-dlp，安装包约 70.9 MB |
+| 桌面版 | **v1.5.1**（2026-12-23） | 极简桌面壳：顶部 32px 白色标题栏条 + Windows 原生窗口按钮，启动直接内嵌官网；移除 PHP 后端与 yt-dlp，安装包约 70.9 MB |
+| 安卓版 | **v1.5.1**（2026-12-23） | 内嵌官网的 WebView 壳，移除本地解析与本地页面资源，APK 约 85 KB |
 | 桌面版 | v1.5.0（2026-12-20） | 界面对齐官网、内嵌官网账号登录、强制登录门禁；内置 PHP + yt-dlp（旧版，已归档） |
 | 桌面版 | v1.4.1（2026-12-19） | 新增画质选择与中英文界面（旧版，已归档） |
 
 ### 相关文档
 
-- [更新说明-v1.5.1Beta.md](更新说明-v1.5.1Beta.md)
+- [更新说明-v1.5.1.md](更新说明-v1.5.1.md)
 - [网页版说明 web/README.md](web/README.md)
