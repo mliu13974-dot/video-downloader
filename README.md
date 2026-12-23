@@ -2,18 +2,34 @@
 
 > 双击打开，直接进入官网 <https://shortparse.dpdns.org/> 的**桌面窗口**：顶部保留 32px 白色标题栏条与 Windows 原生「最小化 / 还原 / 关闭」按钮，没有浏览器边框、地址栏、工具栏、标签栏和菜单栏。
 >
-> 当前版本：**v1.5.1** ｜ 适用系统：Windows 10 / 11（64 位） ｜ 安装包约 70.9 MB
+> 当前版本：**v1.0-sp-Beta** ｜ 已支持：Windows（x64 / 32 位 x86）、Linux（x64 / arm64）、macOS（Intel / Apple Silicon）、Android 6.0+
+
+<p align="center">
+  <a href="https://shortparse.dpdns.org/download"><strong>⬇️ 前往下载页面</strong></a>
+</p>
+
+| 平台 | 架构 | 安装包 | 大小 |
+| --- | --- | --- | --- |
+| Windows 10 / 11 | x64 | `ShortParse-Setup-1.0-sp-Beta.exe` | 74,558,071 B（约 71.1 MB） |
+| Windows 10 / 11 | x86（32 位） | `ShortParse-Setup-1.0-sp-Beta-x86.exe` | 69,938,145 B（约 66.7 MB） |
+| Linux | x64 | `ShortParse-1.0-sp-Beta-linux-x64.tar.gz` | 96,251,787 B（约 91.8 MB） |
+| Linux | arm64 | `ShortParse-1.0-sp-Beta-linux-arm64.tar.gz` | 101,179,919 B（约 96.5 MB） |
+| macOS 11+ | Intel（x64） | `ShortParse-1.0-sp-Beta-macOS-x64.zip` | 92,822,527 B（约 88.5 MB） |
+| macOS 11+ | Apple Silicon（arm64） | `ShortParse-1.0-sp-Beta-macOS-arm64.zip` | 88,097,729 B（约 84.0 MB） |
+| Android 6.0+ | 通用 | `ShortParse-Android-1.0-sp-Beta.apk` | 87,261 B（约 85 KB） |
+
+> 下载按钮统一跳转到官网下载页：<https://shortparse.dpdns.org/download>
 
 支持平台（官网页面内使用）：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · TikTok · X（Twitter） · Instagram · 今日头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑
 
-**[⬇️ 安装包与校验](#十附录安装包与校验)**　·　[📋 v1.5.1 更新说明](更新说明-v1.5.1.md)
+**[⬇️ 安装包与校验](#十附录安装包与校验)**　·　[📋 v1.0-sp-Beta 更新说明](更新说明-v1.0-sp-Beta.md)
 
 ---
 
 ## 目录
 
 - [一、这个版本是什么](#一这个版本是什么)
-- [二、Windows 桌面版：安装与启动](#二windows-桌面版安装与启动)
+- [二、桌面版：安装与启动（Windows / Linux / macOS）](#二桌面版安装与启动windows--linux--macos)
 - [三、界面与操作](#三界面与操作)
 - [四、常见问题](#四常见问题)
 - [五、网页版：浏览器直接使用](#五网页版浏览器直接使用)
@@ -27,7 +43,7 @@
 
 ## 一、这个版本是什么
 
-**ShortParse v1.5.1** 是一个极简的**桌面网页外壳**（顶部为 Windows 原生标题栏条与窗口按钮）：
+**ShortParse v1.0-sp-Beta** 是一个极简的**桌面网页外壳**（Windows 为原生标题栏条与窗口按钮；macOS 为隐藏标题栏 + 左上角红黄绿按钮；Linux 使用系统原生标题栏）：
 
 - 启动后加载随包携带的 `web/index.html`，页面里用整屏 `iframe` 显示官网 <https://shortparse.dpdns.org/>。
 - 没有浏览器边框、地址栏、工具栏、标签栏和菜单栏，打开就是网页本身。
@@ -45,11 +61,11 @@
 
 ---
 
-## 二、Windows 桌面版：安装与启动
+## 二、桌面版：安装与启动（Windows / Linux / macOS）
 
-### 2.1 安装
+### 2.1 Windows 安装（x64 / 32 位 x86）
 
-1. 双击 `ShortParse-Setup-1.5.1.exe`（下载位置见[文末](#十附录安装包与校验)）
+1. 双击 `ShortParse-Setup-1.0-sp-Beta.exe`（64 位系统）或 `ShortParse-Setup-1.0-sp-Beta-x86.exe`（32 位系统），下载位置见[文末](#十附录安装包与校验)
 2. 若弹出「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**（本程序没有购买代码签名证书，属于正常提示）
 3. 一路「下一步」。安装位置默认是：
 
@@ -80,6 +96,34 @@
 - 站外链接统一交给系统浏览器打开，不会把主窗口导航走。
 - 下载文件时弹出另存为对话框，默认定位到 `下载\ShortParse`，可自行选择保存位置。
 - 页面无法访问 Node.js（已开启 `contextIsolation`、关闭 `nodeIntegration`、启用 `sandbox`）。
+
+### 2.4 Linux 运行（x64 / arm64）
+
+1. 下载对应架构的 `ShortParse-1.0-sp-Beta-linux-x64.tar.gz` 或 `ShortParse-1.0-sp-Beta-linux-arm64.tar.gz`。
+2. 解压并运行：
+
+   ```bash
+   tar -xzf ShortParse-1.0-sp-Beta-linux-x64.tar.gz
+   cd ShortParse-linux-x64
+   ./ShortParse
+   ```
+
+3. Linux 使用系统原生标题栏与窗口按钮；`F11` 全屏、`F5` / `Ctrl+R` 刷新，其余行为与 Windows 版一致。
+4. 如果提示缺少依赖，请安装桌面环境中常见的 GTK / NSS 库（如 `libgtk-3-0`、`libnss3`、`libasound2`）。
+
+### 2.5 macOS 运行（Intel / Apple Silicon）
+
+1. 下载对应架构的 `ShortParse-1.0-sp-Beta-macOS-x64.zip`（Intel）或 `ShortParse-1.0-sp-Beta-macOS-arm64.zip`（Apple Silicon）。
+2. 解压得到 `ShortParse.app`，拖入「应用程序」。
+3. **首次打开前**在终端执行（本包在 Windows 上组装，未做 Apple 开发者签名；Apple Silicon 必须重新临时签名后才能运行）：
+
+   ```bash
+   xattr -cr /Applications/ShortParse.app
+   codesign --force --deep --sign - /Applications/ShortParse.app
+   ```
+
+   也可以右键点图标 → 打开。
+4. macOS 使用隐藏标题栏：左上角为系统红黄绿按钮，顶部 32px 白色标题栏条可拖动；`Cmd+Q` 退出，关闭窗口后应用保留在 Dock。
 
 ---
 
@@ -200,14 +244,15 @@ short-videos/
 │  ├─ index.html           # 内嵌官网页面：标题栏拖动条 + 启动遮罩 + iframe + 失败兜底
 │  ├─ favicon.svg
 │  └─ README.md            # 网页版部署与参数说明
-├─ build/icon.ico          # 应用与安装包图标
-├─ installer/ShortParse.nsi # NSIS 安装脚本
-├─ tools/pack.js           # 打包脚本（白名单收文件 + 裁剪 Electron 运行时）
+├─ build/                  # 应用图标（icon.ico / icon.png / icon.icns）
+├─ installer/ShortParse.nsi # NSIS 安装脚本（x64 / x86）
+├─ tools/pack.js           # Windows 打包（白名单收文件 + 裁剪 Electron 运行时）
+├─ tools/build-cross.py    # Linux / macOS 跨平台组装脚本
 ├─ package.json
 ├─ package-lock.json
-├─ dist/                   # 打包输出（ShortParse-win32-x64 / ShortParse-Setup-1.5.1.exe）
+├─ dist/                   # 打包输出（各平台目录 / 安装包 / 压缩包）
 ├─ README.md               # 本文件
-├─ 更新说明-v1.5.1.md   # 当前版本更新说明
+├─ 更新说明-v1.0-sp-Beta.md   # 当前版本更新说明
 └─ LICENSE
 ```
 
@@ -222,7 +267,7 @@ short-videos/
    └─ app\                       ← 网页壳源码
       ├─ desktop\（main.js）
       ├─ web\（index.html / favicon.svg）
-      ├─ build\icon.ico
+      ├─ build\（icon.ico / icon.png / icon.icns）
       ├─ package.json
       └─ LICENSE
 ```
@@ -234,8 +279,10 @@ short-videos/
 ### 7.1 环境要求
 
 - Node.js 18+ 与 npm
+- Python 3（生成 Linux `.tar.gz` 与 macOS `.zip`）
 - NSIS 3（默认路径 `C:\Program Files (x86)\NSIS\makensis.exe`）
-- 首次打包需要 Electron 33.4.11 的 win32-x64 缓存（`tools/pack.js` 会自动定位本机 `%LOCALAPPDATA%\electron\Cache`）
+- Windows 打包需要 Electron 33.4.11 的 `win32-x64` / `win32-ia32` 包（`tools/pack.js` 会自动定位本机 `%LOCALAPPDATA%\electron\Cache` 或用 `ELECTRON_MIRROR` 下载）
+- Linux / macOS 跨平台打包需要 `linux-x64` / `linux-arm64` / `darwin-x64` / `darwin-arm64` 的 Electron 压缩包，放在 `D:\spbuild\zips`（可用 `ELECTRON_ZIP_DIR` 指定），可从镜像下载：`https://npmmirror.com/mirrors/electron/33.4.11/`
 
 ### 7.2 本地运行
 
@@ -247,14 +294,18 @@ npm start
 ### 7.3 打包
 
 ```bash
-# 生成 dist\ShortParse-win32-x64\
-node tools/pack.js
+# 1) Windows：生成 dist\ShortParse-win32-x64\ 与 dist\ShortParse-win32-ia32\
+node tools/pack.js win32-x64 win32-ia32
 
-# 生成 dist\ShortParse-Setup-1.5.1.exe
-"C:\Program Files (x86)\NSIS\makensis.exe" -DROOT="<绝对路径>\short-videos" installer\ShortParse.nsi
+# 2) Windows 安装包（x64 与 32 位 x86）
+"C:\Program Files (x86)\NSIS\makensis.exe" -DROOT="<绝对路径>\short-videos" "/DSOURCE_DIR=<绝对路径>\short-videos\dist\ShortParse-win32-x64" installer\ShortParse.nsi
+"C:\Program Files (x86)\NSIS\makensis.exe" -DROOT="<绝对路径>\short-videos" "/DSOURCE_DIR=<绝对路径>\short-videos\dist\ShortParse-win32-ia32" -DOUT_SUFFIX=-x86 installer\ShortParse.nsi
+
+# 3) Linux / macOS：直接由官方 Electron 压缩包组装（保留权限位与符号链接）
+python tools/build-cross.py
 ```
 
-打包只收进运行必需的 6 个文件（`desktop/main.js`、`web/index.html`、`web/favicon.svg`、`package.json`、`build/icon.ico`、`LICENSE`），并裁剪 Electron 运行时：语言包只保留 `zh-CN.pak` / `en-US.pak`，同时移除 `resources/default_app.asar`（合计约省 39.3 MB）。
+打包只收进运行必需的 8 个文件（`desktop/main.js`、`web/index.html`、`web/favicon.svg`、`package.json`、`build/icon.ico` / `icon.png` / `icon.icns`、`LICENSE`），并裁剪 Electron 运行时：语言包只保留 `zh-CN.pak` / `en-US.pak`（macOS 为 `en.lproj` / `zh_CN.lproj`），同时移除 `default_app.asar`（合计约省 39 MB）。Linux 与 macOS 包在 Windows 上由 `tools/build-cross.py` 直接从 Electron 官方 zip 重打包，不经解压到磁盘，因此可执行权限位和 `.framework` 内的符号链接都不会丢失。macOS 包未签名，首次运行按 2.5 节重新临时签名。
 
 ### 7.4 版本号在哪里改
 
@@ -262,28 +313,30 @@ node tools/pack.js
 |---|---|
 | `package.json` 的 `version` | 主程序运行时读取（写入启动日志），同时传给打包器作为产品版本 |
 | `installer/ShortParse.nsi` 的 `APP_VERSION` | 安装包文件名、品牌栏、注册表 `DisplayVersion` |
-| `installer/ShortParse.nsi` 的 `VIProductVersion` / `FileVersion` | Windows 文件版本资源（`VIProductVersion` 需四段数字，如 `1.5.1.0`） |
+| `android/build.sh` 的输出文件名 | 安卓 APK 文件名 |
+| `installer/ShortParse.nsi` 的 `VIProductVersion` / `FileVersion` | Windows 文件版本资源（`VIProductVersion` 需四段数字，如 `1.0.0.0`） |
+| `android/app/AndroidManifest.xml` 的 `versionName` / `versionCode` | 安卓版本名与递增版本号（如 `1.0-sp-Beta` / `8`） |
 | `package-lock.json` 顶层版本 | 依赖锁文件版本信息 |
 | 本 README、`更新说明-v<版本>.md`、`web/README.md` | 文档版本与安装包名 / 大小 / SHA-256 |
 
 ### 7.5 发版检查
 
-1. 按 7.3 打包，确认安装包大小与 SHA-256（`certutil -hashfile "ShortParse-Setup-1.5.1.exe" SHA256`）。
-2. 核对版本资源：`ProductVersion` / `FileVersion` 均为 `1.5.1`。
-3. 实际启动一次：页面正常进入内嵌官网，顶部白色标题栏条与右上角原生按钮正常显示，最大化 / 还原 / 最小化 / 关闭均可用。
+1. 按 7.3 打包，确认各平台包大小与 SHA-256（`certutil -hashfile "ShortParse-Setup-1.0-sp-Beta.exe" SHA256`）。
+2. 核对版本资源：`ProductVersion` / `FileVersion` 均为 `1.0-sp-Beta`，`VIProductVersion` 为 `1.0.0.0`。
+3. 实际启动一次（Windows x64 / ia32 可本机验证；Linux / macOS 建议在对应系统或虚拟机验证）：页面正常进入内嵌官网，窗口控制可用。
 4. 同步安装包到工作区根目录与 `Desktop\short-videos\release\`，并同步更新说明文档。
-5. 更新 `更新说明-v<版本>.md` 中的变更内容、安装包大小、SHA-256 与验证记录。
+5. 更新 `更新说明-v<版本>.md` 中的变更内容、包大小、SHA-256 与验证记录。
 
 ---
 
 ## 八、从旧版本迁移
 
-- 旧版桌面版（v1.5.0 及更早，内置 PHP 与 yt-dlp）与 v1.5.1 使用同一个安装目录和卸载注册表项：
-  - **建议先在「设置 → 应用」中卸载旧版，再安装 `ShortParse-Setup-1.5.1.exe`**，避免旧版残留的 `api/`、`runtime/`、`storage/` 等文件继续占用磁盘。
+- 旧版桌面版（v1.5.1 及更早）与 v1.0-sp-Beta 使用同一个安装目录和卸载注册表项：
+  - **建议先在「设置 → 应用」中卸载旧版，再安装 `ShortParse-Setup-1.0-sp-Beta.exe`**，避免旧版残留文件继续占用磁盘。
   - 直接覆盖安装也可用，但安装后建议手动检查安装目录，删除不再使用的旧文件。
 - 旧版里保存的 Cookie / `cookies.txt` / 本地配置不再被使用，页面能力与账号体系由内嵌官网提供。
 - 旧版 PHP 服务端、yt-dlp、旧界面与相关资源已完整归档在工作区 `_archive\short-videos-legacy-20261221\`，未永久删除。
-- 安卓端已同步为内嵌官网的 WebView 壳（v1.5.1，`versionCode=7`）：支持站内跳转、站外浏览器打开、系统下载、分享文本直达解析页与离线错误兜底；旧本地解析代码归档在 `_archive\android-legacy-20261223\`。
+- 安卓端为内嵌官网的 WebView 壳（v1.0-sp-Beta，`versionCode=8`）：支持站内跳转、站外浏览器打开、系统下载、分享文本直达解析页与离线错误兜底；旧本地解析代码归档在 `_archive\android-legacy-20261223\`。
 
 ---
 
@@ -302,27 +355,38 @@ node tools/pack.js
 
 | 文件 | 适用 | 大小 |
 |---|---|---|
-| **ShortParse-Setup-1.5.1.exe** | Windows 10 / 11（64 位） | 74,345,133 B（约 70.9 MB） |
-| **ShortParse-Android-1.5.1.apk** | Android 6.0+（API 23+） | 87,261 B（约 85 KB） |
+| **ShortParse-Setup-1.0-sp-Beta.exe** | Windows 10 / 11（64 位） | 74,558,071 B（约 71.1 MB） |
+| **ShortParse-Setup-1.0-sp-Beta-x86.exe** | Windows 10 / 11（32 位） | 69,938,145 B（约 66.7 MB） |
+| **ShortParse-1.0-sp-Beta-linux-x64.tar.gz** | Linux x64 | 96,251,787 B（约 91.8 MB） |
+| **ShortParse-1.0-sp-Beta-linux-arm64.tar.gz** | Linux arm64 | 101,179,919 B（约 96.5 MB） |
+| **ShortParse-1.0-sp-Beta-macOS-x64.zip** | macOS 11+（Intel） | 92,822,527 B（约 88.5 MB） |
+| **ShortParse-1.0-sp-Beta-macOS-arm64.zip** | macOS 11+（Apple Silicon） | 88,097,729 B（约 84.0 MB） |
+| **ShortParse-Android-1.0-sp-Beta.apk** | Android 6.0+（API 23+） | 87,261 B（约 85 KB） |
 
 安装包同时保存在：
 
-- `short-videos\dist\ShortParse-Setup-1.5.1.exe`
-- 工作区根目录 `ShortParse-Setup-1.5.1.exe`
-- `Desktop\short-videos\release\ShortParse-Setup-1.5.1.exe`
-- 历史安装包（v1.4.1、v1.5.0、v1.6.0 等）在 `_archive\`
+- `short-videos\dist\`（Windows 安装包与 Linux / macOS 压缩包）
+- 工作区根目录（全部 7 个文件）
+- `Desktop\short-videos\release\`（桌面端 6 个文件）
+- `android\dist\ShortParse-1.0-sp-Beta.apk` 与 `ShortParse-Android-1.0-sp-Beta.apk`
+- 历史安装包（v1.4.1、v1.5.0、v1.5.1 等）在 `_archive\` / `_trash\`
 
 ### 文件校验（可选，确认没被篡改）
 
 | 文件 | SHA-256 |
 |---|---|
-| `ShortParse-Setup-1.5.1.exe` | `fa733925d1ac5c3aa85957eca0d3617508f5116227f4113a291c11d108017b57` |
-| `ShortParse-Android-1.5.1.apk` | `5292e7c6cc42451188acbcd17e9310b8d99e68be21cdf25a011950259300d9eb` |
+| `ShortParse-Setup-1.0-sp-Beta.exe` | `3a33d6150a35e56ac032c1fd1cfcf6576d4685d38531b6ee72ec6dd0512e4933` |
+| `ShortParse-Setup-1.0-sp-Beta-x86.exe` | `86658d52880a8f6ad6da03627fe3c8c12f803ee2ee802d58f347d962ef5fdd9d` |
+| `ShortParse-1.0-sp-Beta-linux-x64.tar.gz` | `dc3814b91192b3fe03e09a0b960b61b2164d638638e6a94487de264896b601f9` |
+| `ShortParse-1.0-sp-Beta-linux-arm64.tar.gz` | `9d82c723842edcdff60f2e48baf4ce737197f458f76cad56135192ca9fd1fd2a` |
+| `ShortParse-1.0-sp-Beta-macOS-x64.zip` | `e5e1368f0e34c166017187d2143083a95337557cd26f391e29f02551aebc5991` |
+| `ShortParse-1.0-sp-Beta-macOS-arm64.zip` | `b4ad9d74394dc5d80ff0e9a6396c73ee8ae03dd585724f16b9d0c0a05f26b612` |
+| `ShortParse-Android-1.0-sp-Beta.apk` | `04221884a360e1f9530e555768ac508077e92aec29f3665af7a90a369cf8278d` |
 
 Windows 命令行：
 
 ```bat
-certutil -hashfile "ShortParse-Setup-1.5.1.exe" SHA256
+certutil -hashfile "ShortParse-Setup-1.0-sp-Beta.exe" SHA256
 ```
 
 输出应该和上表中的那一长串**完全一致**。
@@ -331,12 +395,13 @@ certutil -hashfile "ShortParse-Setup-1.5.1.exe" SHA256
 
 | | 版本 | 说明 |
 |---|---|---|
-| 桌面版 | **v1.5.1**（2026-12-23） | 极简桌面壳：顶部 32px 白色标题栏条 + Windows 原生窗口按钮，启动直接内嵌官网；移除 PHP 后端与 yt-dlp，安装包约 70.9 MB |
-| 安卓版 | **v1.5.1**（2026-12-23） | 内嵌官网的 WebView 壳，移除本地解析与本地页面资源，APK 约 85 KB |
+| 桌面版 | **v1.0-sp-Beta**（2026-12-23） | 跨平台桌面壳：新增 Linux（x64 / arm64）、macOS（Intel / Apple Silicon）与 32 位 Windows；Windows 顶部 32px 标题栏条 + 原生按钮，启动直接内嵌官网 |
+| 安卓版 | **v1.0-sp-Beta**（2026-12-23） | 内嵌官网的 WebView 壳，`versionCode=8`，APK 约 85 KB |
+| 桌面版 | v1.5.1（2026-12-23） | 极简桌面壳，仅 Windows x64；安装包约 70.9 MB（旧版，已归档） |
 | 桌面版 | v1.5.0（2026-12-20） | 界面对齐官网、内嵌官网账号登录、强制登录门禁；内置 PHP + yt-dlp（旧版，已归档） |
 | 桌面版 | v1.4.1（2026-12-19） | 新增画质选择与中英文界面（旧版，已归档） |
 
 ### 相关文档
 
-- [更新说明-v1.5.1.md](更新说明-v1.5.1.md)
+- [更新说明-v1.0-sp-Beta.md](更新说明-v1.0-sp-Beta.md)
 - [网页版说明 web/README.md](web/README.md)
