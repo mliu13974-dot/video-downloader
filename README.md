@@ -1,71 +1,49 @@
 # ShortParse · 短视频解析
 
-> 双击打开，直接进入官网 <https://shortparse.dpdns.org/> 的**桌面窗口**：顶部保留 32px 白色标题栏条与 Windows 原生「最小化 / 还原 / 关闭」按钮，没有浏览器边框、地址栏、工具栏、标签栏和菜单栏。
->
-> 当前版本：**v1.5.2** ｜ 已支持：Windows（x64 / 32 位 x86）、Linux（x64 / arm64）、macOS（Intel / Apple Silicon）、Android 6.0+
+> 粘贴一条分享链接，解析出**无水印视频直链、封面、背景音乐**，直接下载保存。
+> 有 **Windows 桌面版** 和 **安卓版** 两个客户端，桌面版已内置运行环境（含 PHP 与 yt-dlp），**不用装 PHP、不用装浏览器插件**。
 
-<p align="center">
-  <a href="https://shortparse.dpdns.org/download"><strong>⬇️ 前往下载页面</strong></a>
-</p>
+支持的平台：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · TikTok · X · Instagram · 今日头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑
 
-| 平台 | 架构 | 安装包 | 大小 |
-| --- | --- | --- | --- |
-| Windows 10 / 11 | x64 | `ShortParse-Setup-1.5.2.exe` | 74,568,658 B（约 71.1 MB） |
-| Windows 10 / 11 | x86（32 位） | `ShortParse-Setup-1.5.2-x86.exe` | 69,939,264 B（约 66.7 MB） |
-| Linux | x64 | `ShortParse-1.5.2-linux-x64.tar.gz` | 96,253,376 B（约 91.8 MB） |
-| Linux | arm64 | `ShortParse-1.5.2-linux-arm64.tar.gz` | 101,179,886 B（约 96.5 MB） |
-| macOS 11+ | Intel（x64） | `ShortParse-1.5.2-macOS-x64.zip` | 92,822,949 B（约 88.5 MB） |
-| macOS 11+ | Apple Silicon（arm64） | `ShortParse-1.5.2-macOS-arm64.zip` | 88,098,151 B（约 84.0 MB） |
-| Android 6.0+ | 通用 | `ShortParse-Android-1.5.2.apk` | 87,261 B（约 85 KB） |
-
-> 下载按钮统一跳转到官网下载页：<https://shortparse.dpdns.org/download>
-
-支持平台（官网页面内使用）：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · TikTok · X（Twitter） · Instagram · 今日头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑
-
-**[⬇️ 安装包与校验](#十附录安装包与校验)**　·　[📋 v1.5.2 更新说明](更新说明-v1.5.2.md)
+**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.4.1 更新说明](更新说明-v1.4.1.md)
 
 ---
 
 ## 目录
 
-- [一、这个版本是什么](#一这个版本是什么)
-- [二、桌面版：安装与启动（Windows / Linux / macOS）](#二桌面版安装与启动windows--linux--macos)
-- [三、界面与操作](#三界面与操作)
-- [四、常见问题](#四常见问题)
-- [五、网页版：浏览器直接使用](#五网页版浏览器直接使用)
-- [六、目录结构](#六目录结构)
-- [七、开发者：运行、打包与发版](#七开发者运行打包与发版)
-- [八、从旧版本迁移](#八从旧版本迁移)
+- [一、选哪个版本](#一选哪个版本)
+- [二、Windows 桌面版：安装与使用](#二windows-桌面版安装与使用)
+- [三、安卓版：安装与使用](#三安卓版安装与使用)
+- [四、支持平台对照表](#四支持平台对照表)
+- [五、导入自己的 Cookie（重点）](#五导入自己的-cookie重点)
+- [六、常见问题](#六常见问题)
+- [七、目录结构](#七目录结构)
+- [八、开发者：本地跑网页版](#八开发者本地跑网页版)
 - [九、免责声明](#九免责声明)
-- [十、附录：安装包与校验](#十附录安装包与校验)
+- [十、附录：安装包下载与校验](#十附录安装包下载与校验)
 
 ---
 
-## 一、这个版本是什么
+## 一、选哪个版本
 
-**ShortParse v1.5.2** 是一个极简的**桌面网页外壳**（Windows 为原生标题栏条与窗口按钮；macOS 为隐藏标题栏 + 左上角红黄绿按钮；Linux 使用系统原生标题栏）：
-
-- 启动后加载随包携带的 `web/index.html`，页面里用整屏 `iframe` 显示官网 <https://shortparse.dpdns.org/>。
-- 没有浏览器边框、地址栏、工具栏、标签栏和菜单栏，打开就是网页本身。
-- 不再内置 PHP 解析服务、yt-dlp、本地数据库和旧版界面，只保留加载网页所需的资源；安装包从旧版的 106.7 MB 减到 **71.1 MB**。安卓端同样只保留内嵌官网的 WebView 壳。
-
-| | 桌面版（exe） | 网页版（浏览器） |
+| | Windows 桌面版 | 安卓版 |
 |---|---|---|
-| 打开方式 | 双击桌面 / 开始菜单的 **ShortParse** 图标 | 浏览器打开部署地址，或双击 `web/index.html` |
-| 界面形态 | 独立桌面窗口，顶部为原生标题栏条，没有地址栏、标签栏 | 浏览器正常标签页 |
-| 窗口控制 | 系统原生「最小化 / 还原 / 关闭」按钮，标题栏条可拖动 | 浏览器自带 |
-| 安装 | 需要安装（用户级，不需要管理员） | 无需安装 |
-| 网络 | 需要联网加载官网 | 需要联网 |
+| 安装包 | `ShortParse-Setup-1.4.1.exe`（106.6 MB） | `ShortParse-Android-1.4.1.apk`（约 137.5 KB） |
+| 需要电脑 | 需要 | **不需要**，手机自己解析 |
+| 运行环境 | 已内置 PHP 8.3，装完即用 | 不需要任何环境 |
+| 支持的平台 | 15 个（见第四节） | 14 个（抖音 / B站 / 快手 / 微博 / 小红书 / 最右 / 即梦AI / 豆包AI / 头条 / 皮皮搞笑 / 皮皮虾 / TikTok / X / Instagram） |
+| 下载方式 | 点链接后由浏览器下载 | 应用内下载，带**进度条**，自动进相册 |
+| "刷视频"连播 | 有 | 无 |
 
-> 两个版本显示的是同一个官网页面；桌面版的区别只在于用独立桌面窗口承载它。
+两个版本互不依赖，可以只装一个。
 
 ---
 
-## 二、桌面版：安装与启动（Windows / Linux / macOS）
+## 二、Windows 桌面版：安装与使用
 
-### 2.1 Windows 安装（x64 / 32 位 x86）
+### 2.1 安装
 
-1. 双击 `ShortParse-Setup-1.5.2.exe`（64 位系统）或 `ShortParse-Setup-1.5.2-x86.exe`（32 位系统），下载位置见[文末](#十附录安装包与校验)
+1. 双击刚下载的 `ShortParse-Setup-1.4.1.exe`（下载地址见[文末](#十附录安装包下载与校验)）
 2. 若弹出「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**（本程序没有购买代码签名证书，属于正常提示）
 3. 一路「下一步」。安装位置默认是：
 
@@ -75,186 +53,366 @@
 
    想装到别的盘（比如 `D:\ShortParse`）在这一步改掉即可。
 4. 安装是**用户级**的，不需要管理员权限，也不会写系统目录。
-5. 装完桌面和开始菜单都会出现 **ShortParse** 图标；安装向导最后一页可直接运行。
+5. 装完桌面和开始菜单都会出现 **ShortParse** 图标。
 
 > 想卸载：`设置 → 应用 → 已安装的应用 → ShortParse → 卸载`，或开始菜单里的「卸载 ShortParse」。
-> 卸载会删除安装目录；`%APPDATA%\ShortParse`（窗口状态、日志、内嵌网页缓存与登录态）会保留，需要彻底清理时手动删除即可。
 
-### 2.2 启动过程
+### 2.2 打开就能用（不需要额外启动任何服务）
 
-1. 双击图标，出现深色启动页「正在打开 ShortParse…」。
-2. 程序加载内嵌官网，页面就绪后淡入并铺满整个窗口。
-3. 如果 3.5 秒后还没加载完，提示会变为「网络较慢时可能需要更久，请稍候」。
-4. 如果 15 秒后仍未就绪，或网络 / 官网不可达，会显示「暂时打不开 ShortParse」兜底页：
-   - **重试**：重新加载内嵌页面
-   - **在新窗口打开**：用系统默认浏览器打开官网
-5. 启动后不需要任何本地服务；若官网页面要求登录，直接在页面内登录即可，登录态由内嵌浏览器保存在本机。
+双击图标后，程序会**自动**在本机启动解析服务：
 
-### 2.3 环境与权限
+```
+对外界面  http://127.0.0.1:8090
+内部调用  http://127.0.0.1:8092
+```
 
-- 需要能访问 <https://shortparse.dpdns.org/> 的网络；无法直连时请先配置系统代理。
-- 站外链接统一交给系统浏览器打开，不会把主窗口导航走。
-- 下载文件时弹出另存为对话框，默认定位到 `下载\ShortParse`，可自行选择保存位置。
-- 页面无法访问 Node.js（已开启 `contextIsolation`、关闭 `nodeIntegration`、启用 `sandbox`）。
+- 两个端口只绑定 `127.0.0.1`，**同一个 WiFi 下的其他人也连不上**，数据不出本机。
+- 端口被别的软件占用时会自动顺延（8090 → 8091 → …），不用手动处理。
+- 关掉窗口，服务自动停止；再次打开自动重启。
 
-### 2.4 Linux 运行（x64 / arm64）
+### 2.3 解析一条视频
 
-1. 下载对应架构的 `ShortParse-1.5.2-linux-x64.tar.gz` 或 `ShortParse-1.5.2-linux-arm64.tar.gz`。
-2. 解压并运行：
+1. 在抖音/B站等 App 里点「分享 → 复制链接」，会得到类似这样的文字：
+   `7.68 复制打开抖音，看看【xxx的作品】 https://v.douyin.com/xxxxxx/`
+2. 整段粘进输入框（**不用手动删文字**，程序会自动把网址挑出来）
+3. 点 **🚀 解析**。下方「📊 解析进度」会实时显示百分比、当前阶段（识别链接 → 连接本地服务 → 解析视频信息 → 生成直链）和已用时间
+4. 结果卡片里会出现三个按钮：
 
-   ```bash
-   tar -xzf ShortParse-1.5.2-linux-x64.tar.gz
-   cd ShortParse-linux-x64
-   ./ShortParse
+   | 按钮 | 得到什么 |
+   |---|---|
+   | ⬇️ 下载视频 | 无水印 MP4 直链 |
+   | 🖼️ 下载封面 | 封面图 |
+   | 🎵 下载音乐 | 背景音乐 / 原声 |
+
+5. 点按钮后，**软件内直接开始下载，带实时进度条**：
+
+   ```
+   ⬇️ 下载视频                             67%
+   ████████████████████░░░░░░░░
+   12.8 MB / 19.1 MB              3.2 MB/s
    ```
 
-3. Linux 使用系统原生标题栏与窗口按钮；`F11` 全屏、`F5` / `Ctrl+R` 刷新，其余行为与 Windows 版一致。应用代码位于 `resources/app.asar`（8 个文件），运行时与官方 Electron 33.4.11 Linux 发行包一致。
-4. 如果提示缺少依赖，请安装桌面环境中常见的 GTK / NSS 库（如 `libgtk-3-0`、`libnss3`、`libasound2`）。
+   - 文件默认保存到 `C://Users//<用户名>//Downloads//ShortParse//`，同名自动加序号，不会覆盖
+   - 下完可以点 **📂 打开文件夹**（直接在资源管理器里选中该文件）或 **💾 另存为** 存到别处
+   - 下载中随时可以点 **✕ 取消下载**
+   - 若提示 403 或下载失败，多半是该平台限制了直链时效，重新解析一次即可
 
-### 2.5 macOS 运行（Intel / Apple Silicon）
+### 2.4 「刷视频」连播
 
-1. 下载对应架构的 `ShortParse-1.5.2-macOS-x64.zip`（Intel）或 `ShortParse-1.5.2-macOS-arm64.zip`（Apple Silicon）。
-2. 解压得到 `ShortParse.app`，拖入「应用程序」。
-3. **首次打开前**在终端执行（本包在 Windows 上组装，未做 Apple 开发者签名；Apple Silicon 必须重新临时签名后才能运行）：
+点 **🎬 刷视频** → 把多个链接**一行一个**粘进文本框（也可以直接粘整段分享文案）→ **开始刷**：
 
-   ```bash
-   xattr -cr /Applications/ShortParse.app
-   codesign --force --deep --sign - /Applications/ShortParse.app
+- 全屏竖向播放，**上滑 / 下滑**（或 `↑` `↓`）切换上一条/下一条
+- `ESC` 或右上角「关闭」退出
+
+### 2.5 小技巧
+
+- 解析历史不会上传，全部只存在本机。
+- 想解析 4K / 高码率，B站这类平台通常会给出多个清晰度，取到的是其中可匿名访问的最高一档。
+
+---
+
+## 三、安卓版：安装与使用
+
+### 3.1 安装
+
+1. 把 `ShortParse-Android-1.4.1.apk` 传到手机（微信文件传输、数据线、网盘都行）
+2. 点击安装，系统会提示「未知来源应用」→ 允许本次安装
+3. 首次打开会申请两个权限，建议都允许：
+   - **通知**（Android 13 及以上）：下载完成后提示
+   - **存储**（Android 12 及以下）：用于把视频写进相册
+
+### 3.2 解析与下载
+
+1. 复制分享链接 → 打开 App → 点 **粘贴**（自动读剪贴板）或直接长按输入框粘贴
+2. 点 **开始解析**
+   - B站/快手/微博/小红书：一般 1~3 秒
+   - **抖音：约 10~20 秒**。抖音网页端有反爬，App 会用一个隐藏的内置浏览器真实加载页面再把视频地址取回来，所以慢一点是正常现象，别中途退出。
+3. 出现结果后点 **下载**，屏幕底部会弹出进度条：
+
+   ```
+   ↓  视频标题              62%
+   █████████████░░░░░░░░
+   12.4 MB / 20.1 MB    2.3 MB/s
    ```
 
-   也可以右键点图标 → 打开。
-4. macOS 使用隐藏标题栏：左上角为系统红黄绿按钮，顶部 32px 白色标题栏条可拖动；`Cmd+Q` 退出，关闭窗口后应用保留在 Dock。
+4. 下载完成提示里会写明保存位置：
+
+   | 类型 | 相册路径 |
+   |---|---|
+   | 视频 | `Movies/ShortParse/` |
+   | 图片 / 封面 | `Pictures/ShortParse/` |
+
+   在系统相册或文件管理器里按这个路径就能找到。
+
+### 3.3 高级设置
+
+右上角 **⚙** 可以填**小红书 Cookie**（详见 5.5）。这个值只保存在手机本地，卸载 App 即清除。
 
 ---
 
-## 三、界面与操作
+## 四、支持平台对照表
 
-### 3.1 窗口操作
+| 平台 | Windows 桌面版 | 安卓版 | 需要 Cookie？ |
+|---|:---:|:---:|---|
+| 抖音 | ✅ | ✅ | 一般不需要；桌面版解析异常时可填（见 5.3） |
+| 哔哩哔哩 | ✅ | ✅ | 不需要 |
+| 快手 | ✅ | ✅ | 不需要 |
+| 微博 | ✅ | ✅ | 一般不需要 |
+| 小红书 | ✅ | ✅ | **必须**（见 5.2 / 5.5） |
+| YouTube | ✅ | — | 出现「确认你不是机器人」时需要（见 5.4） |
+| 今日头条 | ✅ | ✅ | 不需要 |
+| TikTok | ✅ | ✅ | 不需要（网络无法直连时需代理） |
+| X（Twitter） | ✅ | ✅ | 不需要（优先走公开接口，网络无法直连时需代理） |
+| Instagram | ✅ | ✅ | 一般不需要；部分帖子需登录（桌面版可配 cookies.txt，网络无法直连时需代理） |
+| 最右 | ✅ | ✅ | 不需要 |
+| 即梦AI | ✅ | ✅ | 不需要 |
+| 豆包AI | ✅ | ✅ | 不需要 |
+| 皮皮虾 | ✅ | ✅ | 不需要 |
+| 皮皮搞笑 | ✅ | ✅ | 不需要 |
 
-| 操作 | 方式 |
+> 1.4.0 起：桌面版与安卓版同步新增 TikTok、X（Twitter）、Instagram，桌面版共 15 个平台、安卓版共 14 个平台。
+> 1.4.1 起：桌面版新增「画质选择」按钮（自动 / 4K / 1080P / 720P / 480P / 360P，对 YouTube、TikTok、X、Instagram、哔哩哔哩、抖音生效）；桌面版与安卓版均支持中英文界面切换（右上角 `EN` / `中文`）。
+> 1.3.0 起：桌面版新增最右、即梦AI、豆包AI，修复今日头条并重写皮皮虾 / 皮皮搞笑；安卓版同步新增最右、即梦AI、豆包AI、今日头条、皮皮搞笑、皮皮虾。
+
+---
+
+## 五、导入自己的 Cookie（重点）
+
+### 5.0 什么时候需要
+
+| 情况 | 是否需要 |
 |---|---|
-| 拖动窗口 | 按住窗口顶部白色标题栏条（高 32px，右上角按钮区域除外）拖动 |
-| 最大化 / 还原 | 双击标题栏条，或点击右上角系统「还原 / 最大化」按钮 |
-| 最小化 / 关闭 | 点击右上角系统「最小化 / 关闭」按钮（关闭按钮悬停为红色） |
-| 全屏 | `F11` 切换全屏（全屏时自动收起顶部标题栏条） |
-| 刷新 | `F5`、`Ctrl+R`（macOS 还支持 `Cmd+R`） |
-| 关闭窗口 | 右上角系统「关闭」按钮，或 `Alt+F4` |
+| 解析小红书，返回「解析失败 / 拿不到地址」 | **必须填** |
+| YouTube 提示 `Sign in to confirm you're not a bot` | **必须填** |
+| 抖音只返回图片、或返回的地址打不开 | 建议填 |
+| 其他平台日常使用 | 不需要 |
 
-- 窗口位置、尺寸、是否最大化会自动记忆，下次打开恢复原样；若保存的位置已不在当前屏幕范围内，会自动回到默认位置。
-- 程序为单实例：已经打开时再次双击图标，会激活已有窗口而不是开第二个；macOS 关闭窗口后应用驻留 Dock，再次启动或点击 Dock 图标会重新打开窗口。
-- 最小窗口尺寸为 420 × 520；默认窗口为 1280 × 840。
+### 5.1 第一步：拿到自己的 Cookie 字符串
 
-### 3.2 页面内容
+以 Chrome / Edge 为例：
 
-- 页面本身即官网 <https://shortparse.dpdns.org/>：解析、下载、账号等能力全部由官网提供，会随官网更新自动同步。
-- 启动页与失败兜底页的文案会跟随系统语言自动切换中英文。
-- 启动页与失败兜底页使用官网同款深色配色（`#0e0b0d`）与紫粉渐变，文案自动切换中英文。
+1. **在浏览器里登录**目标网站（比如 `xiaohongshu.com`）
+2. 按 `F12` 打开开发者工具，切到 **Network（网络）** 面板
+3. 按 `F5` 刷新页面，在请求列表里点**第一条**发往该网站的请求（一般是最上边那个 `www.xxx.com`）
+4. 右侧选 **Headers（标头）** → 往下找 **Request Headers（请求标头）**
+5. 找到以 `Cookie:` 开头的那一行，**右键 → Copy value（复制值）**
 
-### 3.3 状态与日志位置
-
-| 文件 | 说明 |
-|---|---|
-| `%APPDATA%\ShortParse\shortparse.log` | 启动、退出、页面加载失败、渲染进程崩溃等日志 |
-| `%APPDATA%\ShortParse\window-state.json` | 窗口位置、尺寸、最大化状态 |
-| `%APPDATA%\ShortParse\gpu-crash.flag` | 渲染崩溃后触发的软件渲染标记（有效期 365 天） |
-
----
-
-## 四、常见问题
-
-**Q1：打开后一直停在启动页，或提示「暂时打不开 ShortParse」**
-说明内嵌官网加载失败或网络不可达。按顺序检查：
-- 用系统浏览器打开 <https://shortparse.dpdns.org/> 看是否能正常访问；
-- 需要代理的网络环境，请确认代理已开启；
-- 回到程序点 **重试**；也可以点 **在新窗口打开** 用浏览器访问。
-
-启动页 3.5 秒后会提示网络较慢，15 秒超时才会显示失败页，属正常等待时间。
-
-**Q2：窗口按钮在哪里**
-窗口顶部有一条 32px 高的白色标题栏条，右上角是 Windows 原生「最小化 / 还原 / 关闭」三个按钮，按钮始终显示、可直接点击；也可以按 `Alt+F4` 关闭；`F11` 可切换全屏。
-
-**Q3：窗口拖不动 / 位置不能移动**
-按住顶部白色标题栏条即可拖动窗口（右上角原生按钮区域除外），双击标题栏条可最大化或还原；网页内容区域不可拖动。
-
-**Q4：双击桌面图标没反应，或没有出现新窗口**
-程序是单实例的：如果已经有一个 ShortParse 在运行（包括最小化到任务栏），会直接激活它。任务管理器里结束残留的 `ShortParse.exe` 后重试；日志在 `%APPDATA%\ShortParse\shortparse.log`。
-
-**Q5：启动闪退、白屏或渲染崩溃**
-本程序已内置 GPU 兼容兜底：检测到 GPU 异常时会自动切换软件渲染并重启一次（会写入 `gpu-crash.flag`）。如果仍然异常：
-1. 查看 `%APPDATA%\ShortParse\shortparse.log` 中的报错；
-2. 关闭程序，删除 `%APPDATA%\ShortParse` 目录后重新打开（会同时重置窗口状态、缓存与网页登录态）；
-3. 仍无法启动时检查杀毒软件是否拦截。
-
-**Q6：杀毒软件报毒 / SmartScreen 拦截**
-没有代码签名的自编译程序常被误报。安装时点「更多信息 → 仍要运行」，或把 `ShortParse.exe` 加入信任列表。程序本身不会收集或上传本地文件，页面请求只会发往官网。
-
-**Q7：下载的文件保存在哪？**
-在页面内触发下载时会弹出系统另存为对话框，默认目录是 `下载\ShortParse`，也可以改到其他目录。若没有弹出对话框，多半是页面使用了内嵌播放 / 站内保存逻辑，请以页面提示为准。
-
-**Q8：为什么安装包里没有 PHP、yt-dlp、本地解析服务？**
-v1.5.1 起解析与下载能力全部由内嵌官网提供，桌面端只保留网页加载所需资源，因此不再内置本地 PHP 运行时、yt-dlp 与数据库。旧版相关文件已归档在 `../_archive/short-videos-legacy-20261221/`，没有永久删除。
-
-**Q9：卸载后还有残留吗？**
-卸载程序会删除安装目录与桌面 / 开始菜单快捷方式；`%APPDATA%\ShortParse` 会保留（体积很小），需要清除日志、窗口状态、网页缓存和登录态时手动删除该目录即可。
-
-**Q10：可以离线使用吗？**
-不可以。页面内容来自官网，需要联网加载；启动外壳本身可以离线打开，但内嵌页会显示失败兜底页。
-
----
-
-## 五、网页版：浏览器直接使用
-
-不安装桌面版，也可以直接把 `web/` 当纯静态站点使用：
-
-```bash
-cd web
-python -m http.server 8921
-# 浏览器打开 http://127.0.0.1:8921/
-```
-
-也可以直接双击 `web/index.html`，或把 `web/` 整个目录上传到任意静态托管（Nginx / Cloudflare Pages / GitHub Pages / Vercel 等）。
-
-### 深链
-
-| 地址 | 直达页面 |
-|---|---|
-| `/?p=/parse` | 短视频解析 |
-| `/?p=/steam` | Steam 蹲好价 |
-| `/?p=/drive` | 网盘 |
-| `/#/pricing` | 定价（也支持 `?p=` 写法） |
-
-### 页面特性
-
-- 全屏 `iframe` 内嵌官网，`#0e0b0d` 深色启动页在加载完成后自动淡出
-- 3.5 秒提示网络较慢，15 秒未就绪或不可达显示失败页，可**重试**或**在新窗口打开官网**
-- 移动端全屏适配（`viewport-fit=cover`），启动文案随浏览器语言切换中英文
-- 零依赖、零构建、无第三方脚本
-
-部署细节、可调参数与已知边界见 [`web/README.md`](web/README.md)。
-
----
-
-## 六、目录结构
+你会得到一长串用分号隔开的内容：
 
 ```
-short-videos/
-├─ desktop/
-│  └─ main.js              # Electron 主进程：原生标题栏窗口、外链/下载/权限、崩溃兜底
-├─ web/
-│  ├─ index.html           # 内嵌官网页面：标题栏拖动条 + 启动遮罩 + iframe + 失败兜底
-│  ├─ favicon.svg
-│  └─ README.md            # 网页版部署与参数说明
-├─ build/                  # 应用图标（icon.ico / icon.png / icon.icns）
-├─ installer/ShortParse.nsi # NSIS 安装脚本（x64 / x86）
-├─ tools/pack.js           # Windows 打包（白名单收文件 + 裁剪 Electron 运行时）
-├─ tools/build-cross.py    # Linux / macOS 跨平台组装脚本
-├─ package.json
-├─ package-lock.json
-├─ dist/                   # 打包输出（各平台目录 / 安装包 / 压缩包）
-├─ README.md               # 本文件
-├─ 更新说明-v1.5.2.md   # 当前版本更新说明
-└─ LICENSE
+a1=19xxxxxxxxxx; web_session=040069xxxxxxxx; xsecappid=xhs-pc-web; ...
 ```
+
+> ⚠️ 一定要用 **Request Headers 里的 `Cookie`**，不是 Response 里的 `Set-Cookie`。
+> ⚠️ 别用「复制整行」把 `Cookie:` 这几个字也带上，只要冒号后面的值。
+
+### 5.2 桌面版 · 小红书 Cookie
+
+1. 打开安装目录下的这个文件（记事本即可，**建议用 VSCode/Notepad++**）：
+
+   ```
+   <安装目录>\resources\app\api\xiaohongshu\xhsjx.php
+   ```
+
+   默认安装位置就是：
+
+   ```
+   %LOCALAPPDATA%\Programs\ShortParse\resources\app\api\xiaohongshu\xhsjx.php
+   ```
+
+2. 找到**第 34 行**：
+
+   ```php
+   // 配置Cookie
+   $cookie = "";
+   ```
+
+3. 把整串 Cookie 粘到两个引号中间：
+
+   ```php
+   $cookie = "a1=19xxxx; web_session=040069xxxx; xscclient=...;";
+   ```
+
+4. **保存文件** → 关闭 ShortParse 再重新打开（服务需要重启才读新值）→ 重新解析。
+
+> 注意：Cookie 里如果有英文双引号 `"`，会和 PHP 字符串冲突。这时把整串改用**单引号**包起来：
+> `$cookie = '...带"的cookie...';`
+
+### 5.3 桌面版 · 抖音 Cookie
+
+完全一样的操作，文件换成：
+
+```
+<安装目录>\resources\app\api\douyin\douyin.php
+```
+
+同样是**第 34 行**的 `$cookie = "";`，粘进去、保存、重启软件。
+
+只有桌面版解析抖音异常（比如总是拿不到 mp4 地址）时才需要。安卓版不需要——它用内置浏览器自己取地址。
+
+### 5.4 桌面版 · YouTube Cookie
+
+YouTube 的 Cookie 是给本机的 `yt-dlp` 用的，放在固定文件里：`<安装目录>\resources\app\storage\yt\cookies.txt`
+
+> ✅ **1.2.2 起可以直接在页面里导入**：打开 ShortParse，点「🔧 在线解析」标题右侧的 **🍪 添加 Cookies** 按钮，
+> 选择扩展导出的 `cookies.txt` 或把内容粘贴进去，点 **保存并检测**。
+> 检测到登录态并保存成功后**按钮会自动隐藏**；没有登录态的匿名文件会被拒绝保存（原文件不动），按钮保留。
+> 如果页面上一开始就没有这个按钮，说明 `storage\yt\cookies.txt` 已经是带登录态的有效文件，无需再导入。
+
+> ⚠️ **1.2.1 起带登录态自检**：cookies.txt 里没有 `SAPISID` / `LOGIN_INFO` 这类登录 Cookie 时，解析报错会直接写明「cookies.txt 里没有登录态」。原因是 **Chrome / Edge 127+ 启用了 App-Bound 加密**，`export-cookies.bat` 从浏览器导出的文件经常只剩匿名 Cookie（`PREF`、`VISITOR_INFO1_LIVE`、`__Secure-3PSIDTS`…），yt-dlp 会被 YouTube 当成没登录。遇到这种情况请走方法 A。
+
+#### 方法 A：扩展导出（最稳，推荐）
+
+1. 浏览器装扩展 **Get cookies.txt LOCALLY**（Chrome 应用商店 / Edge 加载项里搜名字）
+2. 打开 youtube.com，**确认右上角显示你的头像（真的登录了）**
+3. 点扩展图标 → **Export As → Netscape 格式**（不要选 JSON），下载得到 `cookies.txt`
+4. 在 ShortParse 页面点 **🍪 添加 Cookies** → 选择刚下载的 `cookies.txt` → 点 **保存并检测**。
+   看到绿色提示「已检测到 YouTube 登录态…已保存」、按钮自动隐藏，就完成了。
+
+   > 也可以手动放到 `<安装目录>\resources\app\storage\yt\cookies.txt`，
+   > 或双击 `<安装目录>\resources\app\import-cookies.bat`（自动取「下载」文件夹里最新的 `cookies*.txt`），
+   > 或把那个 txt **直接拖到 `import-cookies.bat` 图标上**。脚本会检查登录 Cookie，显示 `[OK] YouTube login cookies found` 才算成功。
+   > 手动放完文件后刷新一下页面（或重开软件），按钮会根据检测结果自动隐藏。
+
+#### 方法 B：一键从浏览器导出（Chrome/Edge 127+ 可能只剩匿名 Cookie）
+
+1. **不用装 yt-dlp**：安装包里已内置（`<安装目录>\resources\app\runtime\yt-dlp.exe`），`export-cookies.bat` 会优先用它
+2. **把浏览器完全关掉**（所有窗口，包括后台进程），否则读不到 Cookie 数据库
+3. 在浏览器里登录 youtube.com
+4. 双击：
+
+   ```
+   <安装目录>\resources\app\export-cookies.bat
+   ```
+
+   默认读 **Edge**；要读别的浏览器，在命令行里带参数：
+
+   ```
+   export-cookies.bat chrome
+   export-cookies.bat firefox
+   ```
+
+5. 显示 `[OK] Contains YouTube login cookies` 才算成功；若显示 `[WARN] NO YouTube login cookies`，说明被 App-Bound 加密挡住了或浏览器没登录 —— **改用方法 A**。
+
+#### 怎么自己确认文件带不带登录态
+
+用记事本打开 `cookies.txt`，`Ctrl+F` 搜 `SAPISID` 或 `LOGIN_INFO`：
+
+- 搜得到 → 带登录态，正常
+- 搜不到（只有 `PREF`、`VISITOR_INFO1_LIVE`、`DEVICE_INFO`、`YouTube 未登录`）→ 匿名 Cookie，YouTube 必弹「Sign in to confirm you're not a bot」
+
+> `storage\yt\` 目录不存在的话，第一次解析时程序会自动创建；想自己先建也可以。
+> `cookies.txt` 等同于登录凭据：别发给别人、别传网盘；退出登录或改密码后要重新导出。
+
+### 5.5 安卓版 · 小红书 Cookie
+
+1. 打开 ShortParse → 右上角 **⚙ 高级设置**
+2. 把 5.1 复制的 Cookie 粘进输入框
+3. 点 **保存** → 关闭面板 → 重新解析
+
+- 只保存在手机本地的应用私有目录，不上传任何服务器
+- 点 **清空** 即可删除
+- Cookie 会过期（一般几周到几个月），失效后重新复制一次
+
+### 5.6 安全须知（务必看）
+
+- **Cookie 等于你的登录凭证**。别人拿到这一串，可以不用密码就登进你的账号。
+- 不要把 Cookie 发到群里、不要截图发出去、不要提交到 GitHub——**这是最常见的泄露方式**。
+- 桌面版的 Cookie 是**明文**写在 php 文件里的。如果你要把软件文件夹打包发给别人，**发之前先把那两处 `$cookie` 清空**。
+- 安卓版存在应用私有存储，卸载 App 就一起删掉了。
+- 建议用小号登录小红书/抖音再取 Cookie。
+
+---
+
+## 六、常见问题
+
+**Q1：双击图标没反应 / 窗口闪一下就没了**
+看日志：
+
+```
+<安装目录>\resources\app\logs\boot.log
+```
+
+正常应该能看到 `service ready on 8090`。如果日志里出现 GPU 相关崩溃，程序会自动降级为软件渲染并重启一次，属于已知的显卡驱动兼容问题。
+
+**Q2：界面白屏**
+同上，多半是显卡驱动。关闭软件重开一次通常就好；仍不行把 `boot.log` 发出来。
+
+**Q3：解析一直转圈、最后超时**
+说明本机服务没起来，或者被杀毒软件拦了。检查：
+- 任务管理器里是否有 `php.exe` 在跑
+- 浏览器打开 `http://127.0.0.1:8090/` 能不能看到界面
+- 安全软件是否把 `ShortParse.exe` / `runtime\php\php.exe` 隔离了（加到信任列表后重装）
+
+**Q4：小红书一直失败**
+99% 是 Cookie 没填或已过期，按第五节重新取一次。
+
+**Q5：YouTube 报「确认你不是机器人（Sign in to confirm you're not a bot）」**
+先看报错末尾的诊断：
+
+- 写着「**cookies.txt 里没有登录态**」→ 文件是匿名 Cookie（Chrome/Edge 127+ App-Bound 加密导致命令行导不出来，或导出时没登录）。按 5.4 **方法 A** 用扩展重新导出，确认报错消失。
+- 没写这句、或写「已有登录 Cookie 但可能已过期/被风控」→ 用扩展重新导出一次；仍然不行多半是代理出口 IP 被 YouTube 风控，换一个节点再试。
+
+**Q5-0：小红书 / YouTube 的 Cookie 明明放进去了，还是报错**
+1.2.1 起打开 `cookies.txt` 搜 `SAPISID` / `LOGIN_INFO`：搜不到就是「放了但没放对」（未登录的匿名 Cookie），重新导出即可。
+1.2.2 起更简单：点页面上的 **🍪 添加 Cookies**，重新选择扩展导出的文件，保存时会直接告诉你这是不是带登录态的文件。
+
+**Q5-1：YouTube 提示「网络不可达 / SSL EOF / 502 Bad Gateway / ModuleNotFoundError」**
+YouTube 在国内必须走代理。**1.1.0 起软件已内置 yt-dlp，不再是「没装 yt-dlp」的问题**，剩下的基本都是代理。
+
+软件会自动探测本机代理并交给 yt-dlp，顺序是：系统代理 → `HTTPS_PROXY` 等环境变量 → 常见客户端端口（65532 / 7890 / 7897 / 10809 / 10808 / 1080 / 8080）。探测时会实际请求一次 YouTube，**只认真正能翻墙的那个**，所以只要你的代理软件开着，通常什么都不用配置。
+
+如果仍然失败：
+
+- 确认代理软件正在运行，且开了「系统代理」或 TUN 模式
+- 纯 SOCKS5 端口不做深度验证，只做端口探活，可能有误判；优先用 HTTP 代理端口
+- 别同时开多个代理工具，失效的那个可能被先探测到（程序会自动跳过，但会多花 1~2 秒）
+
+**Q5-2：YouTube 解析出来只有低画质**
+高清画质是音视频分离的两条流，需要 ffmpeg 合并成单个 mp4。软件按顺序查找：
+`<安装目录>\resources\app\runtime\ffmpeg.exe` → `%USERPROFILE%\bin\ffmpeg.exe` → PATH。
+找不到 ffmpeg 时会退回平台自带的合流直链（画质较低但能直接播/下载）。想要 1080p，把 `ffmpeg.exe` 放到上述任一位置即可。
+
+**Q6：抖音解析很慢**
+桌面版一般 2~5 秒；安卓版 10~20 秒是正常的（内置浏览器真实加载页面）。
+
+**Q7：下载的视频打不开 / 403**
+平台直链有**时效性**（通常几小时）。重新解析拿新链接再下载。
+
+**Q8：卸载后还有残留吗**
+程序本体在 `<安装目录>`，卸载时会一起删；另外 `%APPDATA%\ShortParse`（窗口缓存、显卡降级标记）要手动删，体积很小。
+
+**Q9：杀毒软件报毒**
+没有代码签名证书的自编译程序常被误报，加白名单即可。软件不联网上传任何内容，解析请求只发往对应视频平台。
+
+---
+
+## 七、目录结构
+
+```
+short-videos-清理版/
+├─ release/                     ← 安装包本机留档（发布时传到 GitHub Releases）
+│  ├─ ShortParse-Setup-1.4.1.exe    Windows 安装包
+│  ├─ ShortParse-Android-1.4.1.apk  安卓安装包
+│  └─ （旧版本安装包留档）
+├─ index.html                   网页界面（桌面版就是把它装进窗口）
+├─ api/                         解析器（各平台一个目录）
+│  ├─ douyin/                   抖音
+│  ├─ bilibili/                 B站
+│  ├─ xiaohongshu/              小红书
+│  ├─ youtube/                  YouTube（调 yt-dlp）
+│  └─ …
+├─ desktop/                     Electron 主进程（窗口 + 启动本地服务）
+├─ installer/                   NSIS 安装脚本
+├─ data/                        本地数据库目录（第一次运行由 init_db.php 生成）
+├─ start-short-videos.bat       直接跑网页版（需自备 PHP）
+├─ import-cookies.bat           导入 YouTube cookies.txt
+├─ export-cookies.bat           从浏览器导出 YouTube Cookie
+├─ init_db.php                  初始化数据库
+└─ README-原项目文档.md          上游项目原始说明（API 文档、致谢）
+```
+
+> 本副本为**清理后的源码**，不包含 `runtime/`（内置 PHP 运行时，约 39 MB）、`node_modules/`、`dist/` 这些可重新生成的产物——它们只在打包安装包时才需要，且容易夹带旧数据。
 
 安装后的软件目录形态：
 
@@ -262,80 +420,32 @@ short-videos/
 <安装目录>\
 ├─ ShortParse.exe               主程序
 ├─ Uninstall.exe                卸载程序
-├─ locales\（仅保留 zh-CN.pak、en-US.pak）
 └─ resources\
-   └─ app\                       ← 网页壳源码
-      ├─ desktop\（main.js）
-      ├─ web\（index.html / favicon.svg）
-      ├─ build\（icon.ico / icon.png / icon.icns）
-      ├─ package.json
-      └─ LICENSE
+   └─ app\                       ← 上面这些源码都在这里
+      ├─ runtime\php\php.exe       内置 PHP
+      ├─ api\                      解析器（Cookie 填在这里）
+      ├─ storage\yt\               YouTube Cookie 放这里
+      └─ logs\                     日志
 ```
 
 ---
 
-## 七、开发者：运行、打包与发版
+## 八、开发者：本地跑网页版
 
-### 7.1 环境要求
+不想装桌面版、只想在浏览器里用，或者要改代码：
 
-- Node.js 18+ 与 npm
-- Python 3（生成 Linux `.tar.gz` 与 macOS `.zip`）
-- NSIS 3（默认路径 `C:\Program Files (x86)\NSIS\makensis.exe`）
-- Windows 打包需要 Electron 33.4.11 的 `win32-x64` / `win32-ia32` 包（`tools/pack.js` 会自动定位本机 `%LOCALAPPDATA%\electron\Cache` 或用 `ELECTRON_MIRROR` 下载）
-- Linux / macOS 跨平台打包需要 `linux-x64` / `linux-arm64` / `darwin-x64` / `darwin-arm64` 的 Electron 压缩包，放在 `D:\spbuild\zips`（可用 `ELECTRON_ZIP_DIR` 指定），可从镜像下载：`https://npmmirror.com/mirrors/electron/33.4.11/`
+1. 装 PHP 8.0+（`winget install PHP.PHP.NTS.8.3`），确保 `php -v` 能用
+2. 初始化数据库（只需一次）：
 
-### 7.2 本地运行
+   ```
+   php init_db.php
+   ```
 
-```bash
-npm install
-npm start
-```
+3. 双击 `start-short-videos.bat`（会起两个 PHP 实例：8090 对外 / 8091 内部）
+4. 浏览器打开 `http://127.0.0.1:8090/`
+5. 停止：双击 `stop-short-videos.bat`
 
-### 7.3 打包
-
-```bash
-# 1) Windows：生成 dist\ShortParse-win32-x64\ 与 dist\ShortParse-win32-ia32\
-node tools/pack.js win32-x64 win32-ia32
-
-# 2) Windows 安装包（x64 与 32 位 x86）
-"C:\Program Files (x86)\NSIS\makensis.exe" -DROOT="<绝对路径>\short-videos" "/DSOURCE_DIR=<绝对路径>\short-videos\dist\ShortParse-win32-x64" installer\ShortParse.nsi
-"C:\Program Files (x86)\NSIS\makensis.exe" -DROOT="<绝对路径>\short-videos" "/DSOURCE_DIR=<绝对路径>\short-videos\dist\ShortParse-win32-ia32" -DOUT_SUFFIX=-x86 installer\ShortParse.nsi
-
-# 3) Linux / macOS：直接由官方 Electron 压缩包组装（保留权限位与符号链接）
-python tools/build-cross.py
-```
-
-打包只收进运行必需的 8 个文件（`desktop/main.js`、`web/index.html`、`web/favicon.svg`、`package.json`、`build/icon.ico` / `icon.png` / `icon.icns`、`LICENSE`），并裁剪 Electron 运行时：语言包只保留 `zh-CN.pak` / `en-US.pak`（macOS 为 `en.lproj` / `zh_CN.lproj`），同时移除 `default_app.asar`（合计约省 39 MB）。Linux 与 macOS 包在 Windows 上由 `tools/build-cross.py` 直接从 Electron 官方 zip 重打包，不经解压到磁盘，因此可执行权限位和 `.framework` 内的符号链接都不会丢失；Linux 的应用以 `resources/app.asar` 打包（`package.json` 只保留运行必需字段），macOS 为 `resources/app/` 目录。macOS 包未签名，首次运行按 2.5 节重新临时签名。
-
-### 7.4 版本号在哪里改
-
-| 位置 | 说明 |
-|---|---|
-| `package.json` 的 `version` | 主程序运行时读取（写入启动日志与 UA）；同时供 `tools/pack.js`（打包器 / 安装包）、`tools/build-cross.py`（macOS `Info.plist`、Linux `app.asar` 内 `package.json`）使用 |
-| `installer/ShortParse.nsi` 的 `APP_VERSION` | 安装包文件名、品牌栏、注册表 `DisplayVersion` |
-| `installer/ShortParse.nsi` 的 `VIProductVersion` / `FileVersion` | Windows 文件版本资源（`VIProductVersion` 需四段数字，如 `1.5.2.0`；`FileVersion` 如 `1.5.2`） |
-| `android/app/AndroidManifest.xml` 的 `versionName` / `versionCode` | 安卓版本名与递增版本号（现为 `1.5.2` / `9`）；`android/build.sh` 自动读取 `versionName` 生成 APK 文件名 |
-| `package-lock.json` 顶层版本 | 依赖锁文件版本信息 |
-| 本 README、`更新说明-v<版本>.md`、`web/README.md` | 文档版本与安装包名 / 大小 / SHA-256 |
-
-### 7.5 发版检查
-
-1. 按 7.3 打包，确认各平台包大小与 SHA-256（`certutil -hashfile "ShortParse-Setup-1.5.2.exe" SHA256`）。
-2. 核对版本资源：`ProductVersion` / `FileVersion` 均为 `1.5.2`，`VIProductVersion` 为 `1.5.2.0`。
-3. 实际启动一次（Windows x64 / ia32 可本机验证；Linux / macOS 建议在对应系统或虚拟机验证）：页面正常进入内嵌官网，窗口控制可用。
-4. 同步安装包到工作区根目录与 `Desktop\short-videos\release\`，并同步更新说明文档。
-5. 更新 `更新说明-v<版本>.md` 中的变更内容、包大小、SHA-256 与验证记录。
-
----
-
-## 八、从旧版本迁移
-
-- 旧版桌面版（v1.5.1 及更早）与 v1.5.2 使用同一个安装目录和卸载注册表项：
-  - **建议先在「设置 → 应用」中卸载旧版，再安装 `ShortParse-Setup-1.5.2.exe`**，避免旧版残留文件继续占用磁盘。
-  - 直接覆盖安装也可用，但安装后建议手动检查安装目录，删除不再使用的旧文件。
-- 旧版里保存的 Cookie / `cookies.txt` / 本地配置不再被使用，页面能力与账号体系由内嵌官网提供。
-- 旧版 PHP 服务端、yt-dlp、旧界面与相关资源已完整归档在工作区 `_archive\short-videos-legacy-20261221\`，未永久删除。
-- 安卓端为内嵌官网的 WebView 壳（v1.5.2，`versionCode=9`）：支持站内跳转、站外浏览器打开、系统下载、分享文本直达解析页与离线错误兜底；UA 带 `ShortParse/1.5.2` 应用标识；旧本地解析代码归档在 `_archive\android-legacy-20261223\`。
+> 为什么要两个实例：PHP 内置服务器是单线程的，而 `parse.php` 会通过 HTTP 回调本机其他解析器，单实例会自己把自己堵死。
 
 ---
 
@@ -343,49 +453,35 @@ python tools/build-cross.py
 
 - 本项目仅用于**个人学习**和**备份自己有权访问的内容**。
 - 请遵守各平台用户协议与《著作权法》，**不要**用于商业用途、二次分发他人作品或任何侵权场景。
-- 解析结果来自官网及平台公开接口，版权归原作者所有。
+- 解析结果来自平台公开接口，版权归原作者所有。
 - 使用本工具产生的一切后果由使用者自行承担。
 
 ---
 
-## 十、附录：安装包与校验
+## 十、附录：安装包下载与校验
 
-### ⬇️ 安装包
+### ⬇️ 直接下载
 
-| 文件 | 适用 | 大小 |
-|---|---|---|
-| **ShortParse-Setup-1.5.2.exe** | Windows 10 / 11（64 位） | 74,568,658 B（约 71.1 MB） |
-| **ShortParse-Setup-1.5.2-x86.exe** | Windows 10 / 11（32 位） | 69,939,264 B（约 66.7 MB） |
-| **ShortParse-1.5.2-linux-x64.tar.gz** | Linux x64 | 96,253,376 B（约 91.8 MB） |
-| **ShortParse-1.5.2-linux-arm64.tar.gz** | Linux arm64 | 101,179,886 B（约 96.5 MB） |
-| **ShortParse-1.5.2-macOS-x64.zip** | macOS 11+（Intel） | 92,822,949 B（约 88.5 MB） |
-| **ShortParse-1.5.2-macOS-arm64.zip** | macOS 11+（Apple Silicon） | 88,098,151 B（约 84.0 MB） |
-| **ShortParse-Android-1.5.2.apk** | Android 6.0+（API 23+） | 87,261 B（约 85 KB） |
+| 文件 | 适用 | 大小 | 下载 |
+|---|---|---|---|
+| **ShortParse-Setup-1.4.1.exe** | Windows 10 / 11（64 位） | 106.6 MB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Setup-1.4.1.exe) |
+| **ShortParse-Android-1.4.1.apk** | Android 6.0 及以上 | 137.5 KB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Android-1.4.1.apk) |
 
-安装包同时保存在：
-
-- `short-videos\dist\`（Windows 安装包与 Linux / macOS 压缩包）
-- 工作区根目录（全部 7 个文件）
-- `Desktop\short-videos\release\`（桌面端 6 个文件）
-- `android\dist\ShortParse-1.5.2.apk` 与 `ShortParse-Android-1.5.2.apk`
-- 历史安装包（v1.0-sp-Beta、v1.4.1、v1.5.0、v1.5.1 等）在 `_archive\` / `_trash\`
+> 上面两个是 GitHub Releases 的直链，永远指向最新版。也可以打开
+> [Releases 页面](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases) 手动挑版本。
+> 如果你是直接把本目录拷到电脑上用的，`release/` 文件夹里就有这两个文件，双击即可。
 
 ### 文件校验（可选，确认没被篡改）
 
 | 文件 | SHA-256 |
 |---|---|
-| `ShortParse-Setup-1.5.2.exe` | `3dea7c90333f61487a1c9f7143b2732c43d89165b0853f997aed44ec021123fa` |
-| `ShortParse-Setup-1.5.2-x86.exe` | `cd43ecb44af836f587a87961d70115ed08d2309fd9ba8d7ce96ab1a7d7ef5765` |
-| `ShortParse-1.5.2-linux-x64.tar.gz` | `cc61eba7603bf210234646eb9a3909ab83f50fee1bbb9a16c27a15bd1affeabf` |
-| `ShortParse-1.5.2-linux-arm64.tar.gz` | `789cd6420146abf2e65ad7be9eebed9526c6211f9ec24d22c949fc1ebf31ead1` |
-| `ShortParse-1.5.2-macOS-x64.zip` | `abd02477d2665ee515632f547992c9f8493e95fad25e32c153deb609b163f5e2` |
-| `ShortParse-1.5.2-macOS-arm64.zip` | `ee43f69e960e3381c8e148edb06c54ffd5496823a855d1037584a68192b13f78` |
-| `ShortParse-Android-1.5.2.apk` | `84ca36e0cb328af29aed8ba00846f8988076ea2dcdfd14cdff2a133c90d8e209` |
+| `ShortParse-Setup-1.4.1.exe` | `ba57020b2806e64e2200b148bda0b206462a6ea93506de16684a4c9e5643a474` |
+| `ShortParse-Android-1.4.1.apk` | `53f1b1609d42552e8ead1403f72e3ff7309a3e9e21862d44b52ed5f418934925` |
 
 Windows 命令行：
 
 ```bat
-certutil -hashfile "ShortParse-Setup-1.5.2.exe" SHA256
+certutil -hashfile "ShortParse-Setup-1.4.1.exe" SHA256
 ```
 
 输出应该和上表中的那一长串**完全一致**。
@@ -394,15 +490,26 @@ certutil -hashfile "ShortParse-Setup-1.5.2.exe" SHA256
 
 | | 版本 | 说明 |
 |---|---|---|
-| 桌面版 | **v1.5.2**（2026-12-24） | 缺陷修复版：UA 标识 / 全屏收起标题栏条 / macOS `Cmd+R` 与第二实例重开窗口 / 重启标志复位 / Linux 包对齐提供版（`app.asar`）与版本号统一 |
-| 安卓版 | **v1.5.2**（2026-12-24） | 缺陷修复版：UA 应用标识、空白弹窗不再导航主界面、弹窗/错误页回收与返回键处理；`versionCode=9`，APK 约 85 KB |
-| 桌面版 | v1.0-sp-Beta（2026-12-23） | 跨平台桌面壳：新增 Linux（x64 / arm64）、macOS（Intel / Apple Silicon）与 32 位 Windows（旧版，已归档） |
-| 安卓版 | v1.0-sp-Beta（2026-12-23） | 内嵌官网的 WebView 壳，`versionCode=8`（旧版，已归档） |
-| 桌面版 | v1.5.1（2026-12-23） | 极简桌面壳，仅 Windows x64；安装包约 70.9 MB（旧版，已归档） |
-| 桌面版 | v1.5.0（2026-12-20） | 界面对齐官网、内嵌官网账号登录、强制登录门禁；内置 PHP + yt-dlp（旧版，已归档） |
-| 桌面版 | v1.4.1（2026-12-19） | 新增画质选择与中英文界面（旧版，已归档） |
+| 桌面版 | 1.4.1 | 新增画质选择按钮（自动/4K/1080P/720P/480P/360P）；新增中英文界面切换；其余同 1.4.0 |
+| 安卓版 | 1.4.1 | 新增中英文界面切换；其余同 1.4.0 |
+| 桌面版 | 1.4.0 | 15 个平台（新增 TikTok / X / Instagram，走内置 yt-dlp 与公开接口）；更换新版红青双环图标；内置 PHP 8.3 + yt-dlp；页面内「添加 Cookies」按钮 |
+| 安卓版 | 1.4.0 | 14 个平台（新增 TikTok / X / Instagram）；更换新版红青双环图标；单文件，签名 `CN=ShortParse` |
 
-### 相关文档
+### 维护者：怎么让上面的下载链接生效
 
-- [更新说明-v1.5.2.md](更新说明-v1.5.2.md)
-- [网页版说明 web/README.md](web/README.md)
+链接用的是 `releases/latest/download/<文件名>` 形式，**只要 Release 里的资产文件名和上面完全一致**，链接就永久有效，以后更新版本也不用改 README。
+
+1. 打开仓库的 Releases 页 → **Draft a new release**
+2. Tag 填 `v1.4.1`，标题填 `ShortParse 1.4.1`
+3. 把 `release/` 里这两个文件拖进去上传（**不要改文件名**）：
+
+   ```
+   ShortParse-Setup-1.4.1.exe
+   ShortParse-Android-1.4.1.apk
+   ```
+
+4. 点 **Publish release**
+
+> ⚠️ 常见的坑：把安装包当普通文件提交进仓库（`.exe` 超过 GitHub 网页上传的 25 MB 限制，失败），或者上传时改成了 `ShortParse-Setup.exe` 之类的名字 —— 链接就会 404。**走 Releases，并且文件名一字不差**，就不会出问题。
+>
+> 如果 Release 建在了别的仓库，把上面两个链接里的 `mliu13974-dot/mliu13974-dot.github.io` 换成那个仓库即可。

@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShortParse</title>
+    <style>
+        @font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('assets/fonts/nunito-latin.woff2') format('woff2'); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0e0b0d;
+            color: #f0f0f0;
+            line-height: 1.6;
+        }
+        /* ========== Navbar ========== */
+        .navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:#0e0b0d;border-bottom:1px solid rgba(255,255,255,0.06);}
+        .navbar .container{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1100px;margin:0 auto;padding:0 24px;}
+        .navbar-brand{font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff;text-decoration:none;}
+        .navbar-links{display:flex;align-items:center;gap:2px;}
+        .navbar-links a{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;color:rgba(255,255,255,0.5);text-decoration:none;transition:all .2s;letter-spacing:0.5px;}
+        .navbar-links a:hover{color:#fff;background:rgba(255,255,255,0.04);}
+        .navbar-cta{padding:8px 20px!important;border-radius:100px!important;background:rgba(255,255,255,0.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,0.1)!important;}
+        .navbar-cta:hover{background:rgba(255,255,255,0.12)!important;}
+        .menu-toggle{display:none;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:8px;letter-spacing:2px;}
+        @media(max-width:640px){
+          .navbar-links{display:none;flex-direction:column;position:absolute;top:60px;left:0;right:0;padding:12px;gap:2px;background:#0e0b0d;border-bottom:1px solid rgba(255,255,255,0.06);}
+          .navbar-links.open{display:flex;}
+          .menu-toggle{display:block;}
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 80px 20px 40px; }
+        h1 { font-size: 2em; margin-bottom: 8px; color: #f0f0f0; font-weight: 700; letter-spacing: -0.02em; }
+        .subtitle { color: rgba(255,255,255,0.45); margin-bottom: 30px; }
+        .card {
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        h2 { color: #f0f0f0; font-size: 1.2em; margin-bottom: 12px; font-weight: 600; }
+        code {
+            background: rgba(255,255,255,0.06);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.7);
+        }
+        /* ===== 解析进度 ===== */
+        .pg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .pg-head h2 { margin: 0; }
+        .pg-pct {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            font-size: 1.05em;
+            color: rgba(255,255,255,0.85);
+        }
+        .pg-track {
+            position: relative;
+            height: 10px;
+            border-radius: 100px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.04);
+            overflow: hidden;
+        }
+        .pg-fill {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            width: 0%;
+            border-radius: 100px;
+            background: linear-gradient(90deg, #7c5cff, #b45cff 55%, #ff5c9d);
+            box-shadow: 0 0 14px rgba(150,90,255,0.45);
+            transition: width 0.16s linear, background 0.3s;
+        }
+        .pg-fill.is-done {
+            background: linear-gradient(90deg, #23a06b, #57e0a8);
+            box-shadow: 0 0 14px rgba(60,220,150,0.4);
+        }
+        .pg-fill.is-error {
+            background: linear-gradient(90deg, #b3353a, #ff7b72);
+            box-shadow: none;
+        }
+        .pg-fill.is-indeterminate {
+            width: 35% !important;
+            animation: pgIndet 1.15s ease-in-out infinite;
+        }
+        @keyframes pgIndet {
+            0% { margin-left: -35%; }
+            100% { margin-left: 100%; }
+        }
+        .pg-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: 0.85em;
+        }
+        .pg-stage { color: rgba(255,255,255,0.72); flex-shrink: 0; }
+        .pg-sub {
+            color: rgba(255,255,255,0.35);
+            text-align: right;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .pg-steps { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .pg-step {
+            font-size: 0.78em;
+            padding: 4px 11px;
+            border-radius: 100px;
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.28);
+            border: 1px solid transparent;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
+        }
+        .pg-step.active {
+            color: #fff;
+            background: rgba(140,110,255,0.16);
+            border-color: rgba(140,110,255,0.4);
+        }
+        .pg-step.done {
+            color: rgba(120,230,180,0.9);
+            background: rgba(60,200,140,0.1);
+            border-color: rgba(60,200,140,0.25);
+        }
+        @media (max-width: 640px) {
+            .pg-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+            .pg-sub { text-align: left; }
+        }
+        .footer { text-align: center; color: rgba(255,255,255,0.25); margin-top: 40px; font-size: 0.85em; }
+        a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        a:hover { color: #f0f0f0; }
+
+        /* ===== 解析工具样式 ===== */
+        .tool-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: stretch; }
+        .tool-row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85em; color: rgba(255,255,255,0.45); flex: 1; }
+        .tool-row label span { font-size: 0.85em; }
+        .tool-input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: #f0f0f0;
+            font-size: 0.95em;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .tool-input:focus { border-color: rgba(255,255,255,0.25); }
+        .tool-input::placeholder { color: rgba(255,255,255,0.25); }
+        .btn {
+            padding: 12px 24px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 100px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            white-space: nowrap;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #f0f0f0;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: rgba(255,255,255,0.15); }
+        .btn-parse { flex: 1; }
+        .parse-btn-row { display: flex; gap: 10px; margin-top: 4px; }
+        .btn-feed { flex-shrink: 0; }
+
+        /* ===== YouTube Cookies 按钮与弹窗 ===== */
+        .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .tool-head h2 { margin: 0; }
+        .btn-cookie {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.72);
+            font-family: inherit;
+            font-size: 0.8em;
+            font-weight: 600;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .btn-cookie:hover { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2); }
+        .btn-cookie[hidden] { display: none !important; }
+        .btn-cookie .dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #ffb020;
+            box-shadow: 0 0 8px rgba(255,176,32,0.65);
+        }
+        .cookie-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 400;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(6,5,7,0.74);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        .cookie-overlay.open { display: flex; }
+        .cookie-box {
+            width: 100%;
+            max-width: 540px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: #151317;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 22px 24px 20px;
+            box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+        }
+        .cookie-box h3 { font-size: 1.06em; font-weight: 700; margin-bottom: 8px; }
+        .cookie-desc { color: rgba(255,255,255,0.48); font-size: 0.85em; line-height: 1.8; margin-bottom: 16px; }
+        .cookie-desc b { color: rgba(255,255,255,0.8); font-weight: 600; }
+        .cookie-file { width: 100%; font-size: 0.84em; color: rgba(255,255,255,0.62); }
+        .cookie-file::file-selector-button {
+            margin-right: 10px;
+            padding: 7px 14px;
+            border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.08);
+            color: #f0f0f0;
+            font-family: inherit;
+            font-size: 0.95em;
+            cursor: pointer;
+        }
+        .cookie-file::file-selector-button:hover { background: rgba(255,255,255,0.15); }
+        .cookie-or { text-align: center; color: rgba(255,255,255,0.28); font-size: 0.78em; margin: 14px 0 10px; }
+        .cookie-ta {
+            width: 100%;
+            min-height: 104px;
+            resize: vertical;
+            background: rgba(255,255,255,0.035);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #e8e8e8;
+            font: 12px/1.55 Consolas, 'Courier New', monospace;
+            padding: 10px 12px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .cookie-ta:focus { border-color: rgba(255,255,255,0.28); }
+        .cookie-ta::placeholder { color: rgba(255,255,255,0.2); }
+        .cookie-msg { font-size: 0.84em; line-height: 1.7; margin-top: 12px; min-height: 1.5em; word-break: break-word; }
+        .cookie-msg.info { color: rgba(255,255,255,0.45); }
+        .cookie-msg.ok { color: #57e0a8; }
+        .cookie-msg.err { color: #ff7b72; }
+        .cookie-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+        .cookie-actions .btn { padding: 9px 20px; font-size: 0.88em; }
+        .cookie-actions .btn[disabled] { opacity: 0.6; cursor: default; }
+        .btn-ghost { background: transparent; }
+        @media (max-width: 640px) {
+            .cookie-box { padding: 18px 16px 16px; }
+        }
+        /* ===== 刷视频（竖向滑动播放器） ===== */
+        .feed-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: #000;
+            display: none;
+        }
+        .feed-overlay.open { display: block; }
+        .feed-scroll {
+            height: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+        }
+        .feed-scroll::-webkit-scrollbar { display: none; }
+        .feed-item {
+            position: relative;
+            height: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .feed-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+            cursor: pointer;
+        }
+        .feed-meta {
+            position: absolute;
+            left: 24px;
+            right: 96px;
+            bottom: 34px;
+            color: #fff;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+            pointer-events: none;
+        }
+        .feed-title {
+            font-size: 0.95em;
+            line-height: 1.5;
+            max-height: 4.5em;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+        .feed-author { font-size: 0.82em; color: rgba(255,255,255,0.65); }
+        .feed-side {
+            position: absolute;
+            right: 18px;
+            bottom: 42px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .feed-side a, .feed-side button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .feed-side a:hover, .feed-side button:hover { background: rgba(255,255,255,0.22); }
+        .feed-topbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 5;
+            background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0));
+            color: rgba(255,255,255,0.85);
+            font-size: 0.85em;
+        }
+        .feed-close {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #fff;
+            border-radius: 100px;
+            padding: 7px 16px;
+            font-size: 0.85em;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .feed-close:hover { background: rgba(255,255,255,0.22); }
+        .feed-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 108px;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.55);
+            font-size: 0.78em;
+            animation: feedBounce 1.6s infinite;
+            pointer-events: none;
+        }
+        @keyframes feedBounce {
+            0%, 100% { transform: translate(-50%, 0); opacity: 0.5; }
+            50% { transform: translate(-50%, -8px); opacity: 0.9; }
+        }
+        .feed-setup {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            justify-content: center;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 22px;
+            color: #f0f0f0;
+        }
+        .feed-setup h3 { font-size: 1.25em; font-weight: 700; }
+        .feed-setup p { color: rgba(255,255,255,0.45); font-size: 0.85em; line-height: 1.7; }
+        .feed-ta {
+            width: 100%;
+            min-height: 132px;
+            resize: vertical;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #f0f0f0;
+            font-size: 0.9em;
+            line-height: 1.7;
+            outline: none;
+            font-family: inherit;
+        }
+        .feed-ta:focus { border-color: rgba(255,255,255,0.28); }
+        .feed-setup-row { display: flex; align-items: center; gap: 12px; }
+        .feed-status { color: rgba(255,255,255,0.5); font-size: 0.82em; }
+        .feed-empty {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9em;
+            text-align: center;
+            padding: 0 30px;
+            line-height: 1.8;
+        }
+        .result-box {
+            margin-top: 16px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+        }
+        .result-box.show { display: block; }
+        .result-box .result-title { color: #f0f0f0; font-size: 1em; margin-bottom: 8px; word-break: break-all; font-weight: 600; }
+        .result-box .result-meta { color: rgba(255,255,255,0.45); font-size: 0.85em; margin-bottom: 6px; }
+        .result-box .result-meta strong { color: rgba(255,255,255,0.6); }
+        .result-box .result-url {
+            color: rgba(255,255,255,0.7);
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.85em;
+            padding: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        .result-box .result-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .result-box .result-actions a {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 0.85em;
+            font-weight: 500;
+            color: #f0f0f0;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background 0.2s;
+        }
+        .result-box .result-actions a:hover { background: rgba(255,255,255,0.15); }
+        .result-box .result-error { color: rgba(255,255,255,0.6); padding: 8px; }
+        .result-box .result-loading { color: rgba(255,255,255,0.5); text-align: center; padding: 20px; }
+        .result-box .result-loading .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.06); border-top-color: rgba(255,255,255,0.6); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        /* ===== 下载进度 ===== */
+        .result-box .result-actions button.dl-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 0.85em;
+            font-weight: 500;
+            font-family: inherit;
+            color: #f0f0f0;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background 0.2s;
+        }
+        .result-box .result-actions button.dl-btn:hover { background: rgba(255,255,255,0.15); }
+        .result-box .result-actions button.dl-btn:disabled { opacity: 0.5; cursor: default; }
+        .dl-panel {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .dl-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 0.88em;
+        }
+        .dl-file {
+            color: rgba(255,255,255,0.85);
+            font-weight: 600;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .dl-pct {
+            font-variant-numeric: tabular-nums;
+            color: rgba(255,255,255,0.7);
+            font-weight: 700;
+        }
+        .dl-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 8px;
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.4);
+            font-variant-numeric: tabular-nums;
+        }
+        .dl-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .dl-actions[hidden] { display: none; }
+        .dl-mini {
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.82em;
+            font-family: inherit;
+            cursor: pointer;
+            color: #f0f0f0;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .dl-mini:hover { background: rgba(255,255,255,0.14); }
+        .dl-fail { margin-top: 10px; font-size: 0.82em; color: #ff8a8a; }
+        .dl-fail[hidden] { display: none; }
+        /* ===== 丰富解析结果样式 ===== */
+        .result-cover { width:100%; max-height:300px; object-fit:cover; border-radius:8px; margin-bottom:12px; }
+        .result-avatar { width:36px; height:36px; border-radius:50%; vertical-align:middle; margin-right:8px; object-fit:cover; }
+        .result-author { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:0.9em; color:rgba(255,255,255,0.45); }
+        .result-author .aname { color:#f0f0f0; font-weight:600; }
+        .result-desc {
+            color: rgba(255,255,255,0.5);
+            font-size:0.9em;
+            margin-bottom:12px;
+            padding:8px 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius:6px;
+            line-height:1.5;
+        }
+        .result-stats { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+        .result-stats .stat-item {
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding:4px 12px;
+            border-radius:6px;
+            font-size:0.85em;
+            color:rgba(255,255,255,0.45);
+        }
+        .result-stats .stat-item .num { color:#f0f0f0; font-weight:600; }
+        .result-music {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding:10px 14px;
+            border-radius:8px;
+            margin-bottom:12px;
+        }
+        .result-music-cover { width:42px; height:42px; border-radius:6px; object-fit:cover; }
+        .result-music-info { flex:1; font-size:0.85em; }
+        .result-music-info .mtitle { color:#f0f0f0; }
+        .result-music-info .mauthor { color:rgba(255,255,255,0.45); font-size:0.85em; }
+        .result-music-info .mlabel { color:rgba(255,255,255,0.5); font-size:0.75em; margin-bottom:2px; }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 100px;
+            color: #f0f0f0;
+            font-size: 0.9em;
+            z-index: 999;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            animation: fadeInOut 2s ease forwards;
+        }
+        @keyframes fadeInOut { 0% { opacity: 0; transform: translateY(-10px); } 15% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+
+        /* ===== 剩余次数 ===== */
+        .remaining-count { color: rgba(255,255,255,0.6); }
+
+        /* ===== 画质按钮 ===== */
+        .q-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .q-label { font-size: 0.85em; color: rgba(255,255,255,0.45); flex-shrink: 0; }
+        .q-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .q-pill {
+            padding: 5px 13px;
+            border-radius: 100px;
+            font-family: inherit;
+            font-size: 0.8em;
+            font-weight: 600;
+            line-height: 1.4;
+            color: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            cursor: pointer;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .q-pill:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .q-pill.active {
+            color: #fff;
+            background: rgba(140,110,255,0.22);
+            border-color: rgba(140,110,255,0.55);
+        }
+        .result-quality { display:inline-block; padding:2px 10px; border-radius:100px; font-size:0.78em; font-weight:600; color:rgba(170,230,210,0.9); background:rgba(60,200,140,0.12); border:1px solid rgba(60,200,140,0.25); margin-left:6px; vertical-align:middle; }
+
+        /* ===== 语言切换 ===== */
+        .navbar-left, .navbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .navbar-left { margin-right: auto; margin-left: 16px; }
+        .navbar-left .lang-btn, .navbar-right .lang-btn { white-space: nowrap; }
+        .lang-btn {
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-family: inherit;
+            font-size: 0.8em;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: rgba(255,255,255,0.72);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            cursor: pointer;
+            transition: background .2s, color .2s;
+        }
+        .lang-btn:hover { background: rgba(255,255,255,0.13); color: #fff; }
+
+        /* ===== Music placeholder ===== */
+        .music-placeholder {
+            width:42px; height:42px; border-radius:6px;
+            background: rgba(255,255,255,0.06);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.2em;
+        }
+
+        /* ===== 赞助弹窗 ===== */
+        .sponsor-overlay{position:fixed;inset:0;z-index:410;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,5,7,0.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+        .sponsor-overlay.open{display:flex}
+        .sponsor-box{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;background:#151317;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:22px 24px 20px;box-shadow:0 24px 70px rgba(0,0,0,0.6)}
+        .sponsor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+        .sponsor-head h3{font-size:1.06em;font-weight:700;margin:0}
+        .sponsor-close{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;font-size:1em;line-height:1}
+        .sponsor-desc{color:rgba(255,255,255,0.48);font-size:0.85em;line-height:1.8;margin-bottom:16px}
+        .sponsor-codes{display:flex;gap:16px}
+        .sponsor-code{flex:1;min-width:0;text-align:center}
+        .sponsor-code img{width:100%;height:auto;display:block;border-radius:12px}
+        .sponsor-code span{display:block;margin-top:8px;font-size:0.85em;color:rgba(255,255,255,0.65);font-weight:600}
+        @media (max-width:640px){.sponsor-box{padding:18px 16px 16px}.sponsor-codes{flex-direction:column}.navbar .container{padding:0 10px;gap:6px}.navbar-brand{font-size:12px;letter-spacing:1px}.navbar-left,.navbar-right{gap:4px}.navbar-left{margin-left:2px}.lang-btn{padding:5px 8px;font-size:0.72em;letter-spacing:0}}
+
+        /* ===== 官网账号（内嵌官网登录/注册） ===== */
+        .auth-box{max-width:480px;overflow:hidden}
+        .auth-embed-wrap{position:relative;height:520px;max-height:64vh;margin-top:6px;border-radius:12px;overflow:hidden;background:#151317}
+        .auth-embed-wrap webview{display:flex;width:100%;height:100%;border:0;background:#151317}
+        .auth-embed-mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#151317;color:rgba(255,255,255,0.62);font-size:0.9em;line-height:1.7;text-align:center;padding:24px}
+        .auth-embed-mask[hidden]{display:none}
+        .auth-embed-btn{padding:9px 18px;border-radius:10px;border:1px solid rgba(140,110,255,0.5);background:rgba(140,110,255,0.22);color:#fff;cursor:pointer;font-family:inherit;font-size:0.95em}
+        .auth-embed-btn:hover{background:rgba(140,110,255,0.34)}
+        .auth-embed-btn[hidden]{display:none}
+        .sponsor-close[hidden]{display:none}
+        body.sp-locked{overflow:hidden}
+        #authBtn{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+
+        @media (max-width:480px){.navbar-brand{display:none}.navbar .container{justify-content:space-between}}
+
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="navbar-brand">ShortParse</a>
+        <div class="navbar-left">
+            <a href="https://v.douyin.com/NR-_XAaTtA0/" target="_blank" rel="noopener" class="lang-btn" style="text-decoration:none" data-i18n="nav_douyin">抖音主页</a>
+            <button type="button" class="lang-btn" onclick="openSponsor()" data-i18n="nav_sponsor">赞助</button>
+        </div>
+        <div class="navbar-right">
+            <a href="https://github.com/mliu13974-dot/video-downloader" target="_blank" rel="noopener" class="lang-btn" style="text-decoration:none">GitHub</a>
+            <a href="https://shortparse.dpdns.org/download.html" target="_blank" rel="noopener" class="lang-btn" style="text-decoration:none" data-i18n="nav_download">下载</a>
+            <button type="button" class="lang-btn" id="authBtn" onclick="openAuth()" data-i18n="nav_account">登录/注册</button>
+            <button type="button" class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+        </div>
+    </div>
+</nav>
+
+    <!-- ===== 赞助 ===== -->
+    <div class="sponsor-overlay" id="sponsorOverlay" onclick="if (event.target === this) closeSponsor()">
+        <div class="sponsor-box" role="dialog" aria-modal="true" aria-labelledby="sponsorTitle">
+            <div class="sponsor-head">
+                <h3 id="sponsorTitle" data-i18n="sponsor_title">赞助</h3>
+                <button type="button" class="sponsor-close" onclick="closeSponsor()" aria-label="关闭" data-i18n-aria="close_aria">✕</button>
+            </div>
+            <p class="sponsor-desc" data-i18n="sponsor_desc">如果 ShortParse 对你有帮助，欢迎扫码请作者喝杯奶茶，感谢支持！</p>
+            <div class="sponsor-codes">
+                <div class="sponsor-code"><img src="assets/sponsor-alipay.jpg" alt="支付宝收款码" data-i18n-alt="sponsor_alipay_alt"><span data-i18n="sponsor_alipay">支付宝</span></div>
+                <div class="sponsor-code"><img src="assets/sponsor-wechat.png" alt="微信收款码" data-i18n-alt="sponsor_wechat_alt"><span data-i18n="sponsor_wechat">微信支付</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 官网账号（内嵌官网登录/注册） ===== -->
+    <div class="sponsor-overlay" id="authOverlay" onclick="if (event.target === this) closeAuth()">
+        <div class="sponsor-box auth-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+            <div class="sponsor-head">
+                <h3 id="authTitle" data-i18n="acct_title">登录/注册</h3>
+                <button type="button" class="sponsor-close" id="authCloseBtn" onclick="closeAuth()" aria-label="关闭" data-i18n-aria="close_aria">✕</button>
+            </div>
+            <div class="auth-embed-wrap" id="authEmbedWrap">
+                <webview id="authWeb" partition="persist:shortparse-official"></webview>
+                <div class="auth-embed-mask" id="authMask">
+                    <span id="authMaskText">正在加载官网登录…</span>
+                    <button type="button" class="auth-embed-btn" id="authMaskBtn" onclick="acctRetry()" hidden data-i18n="acct_embed_retry">重试</button>
+                    <button type="button" class="auth-embed-btn" id="authMaskOpen" onclick="openOfficial()" hidden data-i18n="acct_embed_open">在浏览器中打开官网</button>
+                </div>
+            </div>
+            <p class="auth-note" id="authEmbedNote" data-i18n="acct_embed_note">登录/注册对接 ShortParse 官网，支持邮箱验证码登录、注册与找回密码；登录状态保存在本机。</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>ShortParse</h1>
+        <p class="subtitle"><span data-i18n="sub_title">多平台短视频链接解析，返回无水印直链</span><br><span style="font-size:0.82em;opacity:0.85"><span data-i18n="sub_support">支持：</span><span data-i18n="sub_support_list">YouTube · TikTok · X · Instagram · 抖音 · 快手 · B站 · 小红书 · 微博 · 头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑</span></span></p>
+
+        <!-- ===== 在线解析工具 ===== -->
+        <div class="card" id="tool-card">
+            <div class="tool-head">
+                <h2 data-i18n="tool_title">🔧 在线解析</h2>
+                <button type="button" class="btn-cookie" id="cookieBtn" onclick="openCookieDialog()">🍪 添加 Cookies</button>
+            </div>
+            <div class="tool-row">
+                <label>
+                    <span data-i18n="url_label">视频链接</span>
+                    <input class="tool-input" type="text" id="videoUrl" data-i18n-ph="url_ph" placeholder="粘贴分享文本或链接，自动识别网址...">
+                </label>
+            </div>
+            <div class="q-row">
+                <span class="q-label" data-i18n="q_label">画质</span>
+                <div class="q-pills" id="qPills">
+                    <button type="button" class="q-pill" data-q="0" data-i18n="q_auto">自动</button>
+                    <button type="button" class="q-pill" data-q="2160">4K</button>
+                    <button type="button" class="q-pill" data-q="1080">1080P</button>
+                    <button type="button" class="q-pill" data-q="720">720P</button>
+                    <button type="button" class="q-pill" data-q="480">480P</button>
+                    <button type="button" class="q-pill" data-q="360">360P</button>
+                </div>
+            </div>
+            <div class="parse-btn-row">
+                <button class="btn btn-parse" id="parseBtn" onclick="doParse()" data-i18n="btn_parse">🚀 解析</button>
+                <button class="btn btn-feed" id="feedBtn" onclick="openFeed()" data-i18n="btn_feed">🎬 刷视频</button>
+            </div>
+            <div class="result-box" id="resultBox">
+                <div id="resultContent"></div>
+
+                <!-- ===== 下载进度 ===== -->
+                <div class="dl-panel" id="dlPanel" hidden>
+                    <div class="dl-panel-head">
+                        <span class="dl-file" id="dlFile" data-i18n="dl_file">文件</span>
+                        <span class="dl-pct" id="dlPct">0%</span>
+                    </div>
+                    <div class="pg-track"><div class="pg-fill" id="dlFill"></div></div>
+                    <div class="dl-meta">
+                        <span id="dlSize">0 B / —</span>
+                        <span id="dlSpeed"></span>
+                    </div>
+                    <div class="dl-actions">
+                        <button type="button" class="dl-mini" id="dlCancel" data-dl-act="cancel" data-i18n="dl_cancel">✕ 取消下载</button>
+                    </div>
+                    <div class="dl-actions" id="dlDone" hidden>
+                        <button type="button" class="dl-mini" data-dl-act="reveal" data-i18n="dl_reveal">📂 打开文件夹</button>
+                        <a class="dl-mini" id="dlSave" href="#" download data-i18n="dl_save">💾 另存为</a>
+                        <button type="button" class="dl-mini" data-dl-act="close" data-i18n="dl_close">关闭</button>
+                    </div>
+                    <div class="dl-fail" id="dlFail" hidden></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 解析进度 ===== -->
+        <div class="card" id="progressCard">
+            <div class="pg-head">
+                <h2 data-i18n="pg_title">📊 解析进度</h2>
+                <span class="pg-pct" id="pgPct">0%</span>
+            </div>
+            <div class="pg-track"><div class="pg-fill" id="pgFill"></div></div>
+            <div class="pg-row">
+                <span class="pg-stage" id="pgStage" data-i18n="pg_idle">待解析</span>
+                <span class="pg-sub" id="pgSub" data-i18n="pg_sub_idle">粘贴链接后点击「解析」，这里实时显示进度</span>
+            </div>
+            <div class="pg-steps">
+                <span class="pg-step" data-step="0" data-i18n="step0">① 识别链接</span>
+                <span class="pg-step" data-step="1" data-i18n="step1">② 连接本地服务</span>
+                <span class="pg-step" data-step="2" data-i18n="step2">③ 解析视频信息</span>
+                <span class="pg-step" data-step="3" data-i18n="step3">④ 生成直链</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p data-i18n="footer">ShortParse · 短视频解析</p>
+        </div>
+    </div>
+
+    <!-- ===== 添加 YouTube Cookies ===== -->
+    <div class="cookie-overlay" id="cookieOverlay" onclick="if (event.target === this) closeCookieDialog()">
+        <div class="cookie-box" role="dialog" aria-modal="true" aria-labelledby="cookieTitle">
+            <h3 id="cookieTitle" data-i18n="ck_title">🍪 添加 YouTube Cookies</h3>
+            <p class="cookie-desc" id="ckDesc" data-i18n-html="ck_desc">
+                YouTube 会对未登录请求弹「确认你不是机器人」。请先在浏览器<b>登录 YouTube</b>，用扩展 <b>Get cookies.txt LOCALLY</b> 导出 <b>Netscape 格式</b> 的 cookies.txt，再选择文件或直接粘贴内容。<br>
+                校验通过（含登录 Cookie）并保存成功后，这个按钮会自动隐藏。
+            </p>
+            <input class="cookie-file" type="file" id="cookieFile" accept=".txt,text/plain" onchange="onCookieFilePick(this)">
+            <div class="cookie-or" data-i18n="ck_or">— 或者直接把 cookies.txt 的内容粘贴到下面 —</div>
+            <textarea class="cookie-ta" id="cookieText" spellcheck="false" placeholder="# Netscape HTTP Cookie File&#10;.youtube.com&#9;TRUE&#9;/&#9;TRUE&#9;1800000000&#9;SAPISID&#9;..."></textarea>
+            <div class="cookie-msg info" id="cookieMsg" data-i18n="ck_msg_init">保存位置：storage\yt\cookies.txt</div>
+            <div class="cookie-actions">
+                <button type="button" class="btn btn-ghost" onclick="closeCookieDialog()" data-i18n="cancel">取消</button>
+                <button type="button" class="btn" id="cookieSaveBtn" onclick="submitCookies()" data-i18n="ck_save">保存并检测</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 刷视频：竖向滑动播放器 ===== -->
+    <div class="feed-overlay" id="feedOverlay">
+        <div class="feed-topbar">
+            <span class="feed-progress" id="feedProgress"></span>
+            <button class="feed-close" onclick="closeFeed()" data-i18n="close_esc">关闭 ESC</button>
+        </div>
+        <div class="feed-setup" id="feedSetup">
+            <h3 data-i18n="feed_title">🎬 刷视频</h3>
+            <p id="feedDesc" data-i18n-html="feed_desc">把作品链接粘进来，一行一条，也可以整段粘贴分享文案。按顺序解析后进入全屏，<b>上滑 / 下滑（或 ↑ ↓）</b>切换下一条。</p>
+            <textarea class="feed-ta" id="feedInput" placeholder="https://v.douyin.com/xxxx/
+https://www.bilibili.com/video/BV1xxxx
+..."></textarea>
+            <div class="feed-setup-row">
+                <button class="btn" onclick="startFeed()" data-i18n="feed_start">开始刷</button>
+                <span class="feed-status" id="feedStatus"></span>
+            </div>
+        </div>
+        <div class="feed-scroll" id="feedScroll"></div>
+        <div class="feed-hint" id="feedHint" style="display:none;" data-i18n="feed_hint">上滑切换下一条</div>
+        <div class="feed-empty" id="feedEmpty"></div>
+    </div>
+
+    <script>
+    // ===== 多语言（zh / en） =====
+    var I18N = {
+        zh: {
+            sub_title: '多平台短视频链接解析，返回无水印直链',
+            sub_support: '支持：',
+            sub_support_list: 'YouTube · TikTok · X · Instagram · 抖音 · 快手 · B站 · 小红书 · 微博 · 头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑',
+            tool_title: '🔧 在线解析',
+            url_label: '视频链接',
+            url_ph: '粘贴分享文本或链接，自动识别网址...',
+            q_label: '画质',
+            q_auto: '自动',
+            btn_parse: '🚀 解析',
+            btn_feed: '🎬 刷视频',
+            dl_file: '文件',
+            dl_cancel: '✕ 取消下载',
+            dl_reveal: '📂 打开文件夹',
+            dl_save: '💾 另存为',
+            dl_close: '关闭',
+            pg_title: '📊 解析进度',
+            pg_idle: '待解析',
+            pg_sub_idle: '粘贴链接后点击「解析」，这里实时显示进度',
+            step0: '① 识别链接',
+            step1: '② 连接本地服务',
+            step2: '③ 解析视频信息',
+            step3: '④ 生成直链',
+            footer: 'ShortParse · 短视频解析',
+            ck_title: '🍪 添加 YouTube Cookies',
+            ck_desc: 'YouTube 会对未登录请求弹「确认你不是机器人」。请先在浏览器<b>登录 YouTube</b>，用扩展 <b>Get cookies.txt LOCALLY</b> 导出 <b>Netscape 格式</b> 的 cookies.txt，再选择文件或直接粘贴内容。<br>校验通过（含登录 Cookie）并保存成功后，这个按钮会自动隐藏。',
+            ck_or: '— 或者直接把 cookies.txt 的内容粘贴到下面 —',
+            ck_msg_init: '保存位置：storage\\yt\\cookies.txt',
+            cancel: '取消',
+            ck_save: '保存并检测',
+            close_esc: '关闭 ESC',
+            feed_title: '🎬 刷视频',
+            feed_desc: '把作品链接粘进来，一行一条，也可以整段粘贴分享文案。按顺序解析后进入全屏，<b>上滑 / 下滑（或 ↑ ↓）</b>切换下一条。',
+            feed_start: '开始刷',
+            feed_hint: '上滑切换下一条',
+            ck_btn: '🍪 添加 Cookies',
+            ck_btn_t1: '当前 cookies.txt 有 {0} 条 Cookie，但未检测到登录态，点击重新导入',
+            ck_btn_t2: '导入 YouTube cookies.txt（需含登录态）',
+            pg_identify: '识别链接',
+            pg_identified: '{0} 链接已识别',
+            pg_connecting: '连接本地服务',
+            pg_ready: '本地解析服务已就绪',
+            pg_parsing: '解析视频信息',
+            pg_elapsed: '{0} · 已用 {1}s',
+            pg_done: '解析完成',
+            pg_used: '用时 {0}s',
+            pg_failed: '解析失败',
+            pg_fail_tip: '换个链接再试',
+            pf_bili: 'B站',
+            pf_douyin: '抖音',
+            pf_xhs: '小红书',
+            pf_ks: '快手',
+            pf_wb: '微博',
+            pf_tt: '头条',
+            pf_zy: '最右',
+            pf_jm: '即梦AI',
+            pf_db: '豆包AI',
+            pf_ppx: '皮皮虾',
+            pf_ppgx: '皮皮搞笑',
+            pf_video: '视频',
+            dl_connecting: '连接中…',
+            dl_empty_url: '下载地址为空',
+            dl_busy: '已有文件正在下载，请等它完成',
+            dl_create_fail: '无法创建下载任务',
+            dl_no_service: '本地服务无响应：{0}',
+            dl_done: '已完成',
+            dl_saved: '已保存：下载\\ShortParse\\{0}',
+            dl_canceled: '已取消',
+            dl_failed: '下载失败',
+            dl_fail: '失败',
+            dl_fail_msg: '❌ {0}',
+            dl_reveal_fail: '打开文件夹失败：{0}',
+            dl_reveal_fail0: '打开文件夹失败',
+            ps_need_url: '请输入视频链接',
+            ps_loading: '正在解析...',
+            ps_loading_btn: '解析中…',
+            ps_failed: '解析失败',
+            ps_net_fail: '网络请求失败',
+            ps_net_fail_msg: '❌ 网络请求失败：{0}',
+            ck_dialog_init: '选择从浏览器导出的 cookies.txt，或把文件内容粘贴到下面。',
+            ck_too_big: '文件太大了（{0} KB）：cookies.txt 一般只有几十 KB，请确认选对了文件。',
+            ck_empty_file: '文件是空的，请重新导出 cookies.txt。',
+            ck_read_ok: '已读取 {0}（{1} 字节），点「保存并检测」校验登录态。',
+            ck_read_fail: '读取文件失败，请重试，或直接打开文件把内容粘贴到下面的输入框。',
+            ck_no_content: '还没有内容：请先选择 cookies.txt 文件，或把文件内容粘贴到输入框。',
+            ck_checking: '检测中…',
+            ck_validating: '正在校验 Cookie 是否带 YouTube 登录态…',
+            ck_ok: '✅ 检测到 YouTube 登录态（{0} 条 Cookie{1}），已保存。',
+            ck_ok_names: '，含 {0}',
+            ck_saved_toast: 'Cookies 已添加，按钮已隐藏',
+            ck_network_fail: '❌ 网络请求失败：{0}',
+            ck_err: '❌ {0}',
+            feed_no_links: '没识别到链接，请粘贴 http(s) 开头的地址',
+            feed_progress: '解析中 {0} / {1}',
+            feed_fail: '解析失败',
+            feed_empty: '这些链接都没能解析出可播放地址',
+            feed_untitled: '（无标题）',
+            feed_open_new: '新窗口打开',
+            feed_mute: '静音 / 取消静音',
+            feed_muted: '已静音',
+            feed_unmuted: '已开启声音',
+            res_untitled: '无标题',
+            res_failed: '解析失败',
+            res_cover_alt: '封面',
+            res_type: '类型：',
+            res_t_video: '🎬 视频',
+            res_t_image: '🖼️ 图集',
+            res_t_live: '🎞️ 实况/动图',
+            stat_like: '点赞',
+            stat_comment: '评论',
+            stat_share: '分享',
+            stat_play: '播放',
+            stat_collect: '收藏',
+            stat_dur: '时长',
+            res_music: '配乐',
+            res_quality: '画质：',
+            file_cover: '-封面',
+            file_music: '-配乐',
+            file_img: '-图',
+            file_live: '-动图',
+            btn_dl_video: '⬇️ 下载视频',
+            btn_dl_cover: '🖼️ 下载封面',
+            btn_dl_music: '🎵 下载音乐',
+            btn_dl_img: '🖼️ 图片{0}',
+            btn_dl_live: '🎞️ 动图{0}',
+            res_remaining: '今日剩余：',
+            res_times: ' 次',
+            nav_douyin: '抖音主页',
+            nav_sponsor: '赞助',
+            nav_download: '下载',
+            nav_account: '登录/注册',
+            nav_account_bound: '身份码 {0}',
+            close_aria: '关闭',
+            sponsor_title: '赞助',
+            sponsor_desc: '如果 ShortParse 对你有帮助，欢迎扫码请作者喝杯奶茶，感谢支持！',
+            sponsor_alipay: '支付宝',
+            sponsor_wechat: '微信支付',
+            sponsor_alipay_alt: '支付宝收款码',
+            sponsor_wechat_alt: '微信收款码',
+            acct_title: '登录/注册',
+            acct_mine: '我的账号',
+            acct_gate_title: '登录后使用',
+            acct_gate_note: '请先登录 ShortParse 账号，登录成功后即可使用全部解析功能；登录状态会保存在本机。',
+            acct_checking: '正在验证登录状态…',
+            acct_logged_out: '已退出登录',
+            acct_embed_loading: '正在加载官网登录…',
+            acct_embed_fail: '官网登录页加载失败，请检查网络后重试。',
+            acct_embed_retry: '重试',
+            acct_embed_open: '在浏览器中打开官网',
+            acct_embed_note: '登录/注册对接 ShortParse 官网，支持邮箱验证码登录、注册与找回密码；登录状态保存在本机。',
+            acct_logged_in: '已登录：{0}'
+        },
+        en: {
+            sub_title: 'Parse short-video links from many platforms and get watermark-free direct URLs',
+            sub_support: 'Supported: ',
+            sub_support_list: 'YouTube · TikTok · X · Instagram · Douyin · Kuaishou · Bilibili · Xiaohongshu · Weibo · Toutiao · Zuiyou · Jimeng AI · Doubao AI · Pipixia · Pipigx',
+            tool_title: '🔧 Online Parser',
+            url_label: 'Video URL',
+            url_ph: 'Paste share text or a link, the URL is detected automatically...',
+            q_label: 'Quality',
+            q_auto: 'Auto',
+            btn_parse: '🚀 Parse',
+            btn_feed: '🎬 Feed',
+            dl_file: 'File',
+            dl_cancel: '✕ Cancel download',
+            dl_reveal: '📂 Open folder',
+            dl_save: '💾 Save as',
+            dl_close: 'Close',
+            pg_title: '📊 Parse Progress',
+            pg_idle: 'Idle',
+            pg_sub_idle: 'Paste a link and click Parse; live progress shows here',
+            step0: '① Detect link',
+            step1: '② Connect local service',
+            step2: '③ Parse media info',
+            step3: '④ Build direct link',
+            footer: 'ShortParse · Short Video Parser',
+            ck_title: '🍪 Add YouTube Cookies',
+            ck_desc: 'YouTube shows a "confirm you are not a bot" check for signed-out requests. <b>Sign in to YouTube</b> in your browser first, export a <b>Netscape format</b> cookies.txt with the <b>Get cookies.txt LOCALLY</b> extension, then choose the file or paste its content here.<br>Once validated (contains login cookies) and saved, this button hides automatically.',
+            ck_or: '— or paste the content of cookies.txt below —',
+            ck_msg_init: 'Save path: storage\\yt\\cookies.txt',
+            cancel: 'Cancel',
+            ck_save: 'Save & Verify',
+            close_esc: 'Close ESC',
+            feed_title: '🎬 Feed',
+            feed_desc: 'Paste video links here, one per line, or paste whole share texts. They are parsed in order and opened full-screen; <b>swipe up / down (or ↑ ↓)</b> to switch.',
+            feed_start: 'Start',
+            feed_hint: 'Swipe up for next',
+            ck_btn: '🍪 Add Cookies',
+            ck_btn_t1: 'cookies.txt has {0} cookies but no signed-in state was detected. Click to re-import',
+            ck_btn_t2: 'Import YouTube cookies.txt (must contain login cookies)',
+            pg_identify: 'Detect link',
+            pg_identified: '{0} link detected',
+            pg_connecting: 'Connect local service',
+            pg_ready: 'Local parsing service is ready',
+            pg_parsing: 'Parse media info',
+            pg_elapsed: '{0} · {1}s elapsed',
+            pg_done: 'Parse complete',
+            pg_used: 'took {0}s',
+            pg_failed: 'Parse failed',
+            pg_fail_tip: 'Try another link',
+            pf_bili: 'Bilibili',
+            pf_douyin: 'Douyin',
+            pf_xhs: 'Xiaohongshu',
+            pf_ks: 'Kuaishou',
+            pf_wb: 'Weibo',
+            pf_tt: 'Toutiao',
+            pf_zy: 'Zuiyou',
+            pf_jm: 'Jimeng AI',
+            pf_db: 'Doubao AI',
+            pf_ppx: 'Pipixia',
+            pf_ppgx: 'Pipigx',
+            pf_video: 'Video',
+            dl_connecting: 'Connecting…',
+            dl_empty_url: 'Download URL is empty',
+            dl_busy: 'Another download is running, please wait for it to finish',
+            dl_create_fail: 'Failed to create download task',
+            dl_no_service: 'Local service not responding: {0}',
+            dl_done: 'Done',
+            dl_saved: 'Saved: Downloads\\ShortParse\\{0}',
+            dl_canceled: 'Canceled',
+            dl_failed: 'Download failed',
+            dl_fail: 'Failed',
+            dl_fail_msg: '❌ {0}',
+            dl_reveal_fail: 'Failed to open folder: {0}',
+            dl_reveal_fail0: 'Failed to open folder',
+            ps_need_url: 'Please enter a video link',
+            ps_loading: 'Parsing...',
+            ps_loading_btn: 'Parsing…',
+            ps_failed: 'Parse failed',
+            ps_net_fail: 'Network request failed',
+            ps_net_fail_msg: '❌ Network request failed: {0}',
+            ck_dialog_init: 'Choose an exported cookies.txt, or paste its content below.',
+            ck_too_big: 'File is too large ({0} KB): cookies.txt is usually tens of KB. Please check the file.',
+            ck_empty_file: 'The file is empty. Please export cookies.txt again.',
+            ck_read_ok: 'Loaded {0} ({1} bytes). Click "Save & Verify" to check the login state.',
+            ck_read_fail: 'Failed to read the file. Try again, or open the file and paste its content below.',
+            ck_no_content: 'Nothing yet: choose a cookies.txt file first, or paste its content into the box.',
+            ck_checking: 'Checking…',
+            ck_validating: 'Verifying whether the cookies contain a YouTube login…',
+            ck_ok: '✅ YouTube login detected ({0} cookies{1}), saved.',
+            ck_ok_names: ', incl. {0}',
+            ck_saved_toast: 'Cookies added, button hidden',
+            ck_network_fail: '❌ Network request failed: {0}',
+            ck_err: '❌ {0}',
+            feed_no_links: 'No links found. Paste addresses starting with http(s)',
+            feed_progress: 'Parsing {0} / {1}',
+            feed_fail: 'Parse failed',
+            feed_empty: 'None of these links produced a playable URL',
+            feed_untitled: '(Untitled)',
+            feed_open_new: 'Open in new window',
+            feed_mute: 'Mute / Unmute',
+            feed_muted: 'Muted',
+            feed_unmuted: 'Sound on',
+            res_untitled: 'Untitled',
+            res_failed: 'Parse failed',
+            res_cover_alt: 'Cover',
+            res_type: 'Type: ',
+            res_t_video: '🎬 Video',
+            res_t_image: '🖼️ Gallery',
+            res_t_live: '🎞️ Live / GIF',
+            stat_like: 'Likes',
+            stat_comment: 'Comments',
+            stat_share: 'Shares',
+            stat_play: 'Plays',
+            stat_collect: 'Favorites',
+            stat_dur: 'Duration',
+            res_music: 'Music',
+            res_quality: 'Quality: ',
+            file_cover: '-cover',
+            file_music: '-music',
+            file_img: '-img',
+            file_live: '-live',
+            btn_dl_video: '⬇️ Download Video',
+            btn_dl_cover: '🖼️ Download Cover',
+            btn_dl_music: '🎵 Download Music',
+            btn_dl_img: '🖼️ Image {0}',
+            btn_dl_live: '🎞️ Live {0}',
+            res_remaining: 'Remaining today: ',
+            res_times: ' left',
+            nav_douyin: 'Douyin',
+            nav_sponsor: 'Sponsor',
+            nav_download: 'Download',
+            nav_account: 'Sign in',
+            nav_account_bound: 'Code {0}',
+            close_aria: 'Close',
+            sponsor_title: 'Sponsor',
+            sponsor_desc: 'If ShortParse helps you, scan the QR code to buy the author a milk tea. Thanks for your support!',
+            sponsor_alipay: 'Alipay',
+            sponsor_wechat: 'WeChat Pay',
+            sponsor_alipay_alt: 'Alipay QR code',
+            sponsor_wechat_alt: 'WeChat Pay QR code',
+            acct_title: 'Sign in / Register',
+            acct_mine: 'My account',
+            acct_gate_title: 'Sign in to continue',
+            acct_gate_note: 'Please sign in to your ShortParse account first. All parsing features unlock after sign-in, and your session is kept on this device.',
+            acct_checking: 'Checking sign-in status…',
+            acct_logged_out: 'Signed out',
+            acct_embed_loading: 'Loading official sign-in…',
+            acct_embed_fail: 'Failed to load the official sign-in page. Check your network and try again.',
+            acct_embed_retry: 'Retry',
+            acct_embed_open: 'Open website in browser',
+            acct_embed_note: 'Sign-in and registration use the official ShortParse website (email verification code, registration, password reset). Your session is kept on this device.',
+            acct_logged_in: 'Signed in: {0}'
+        }
+    };
+    var LANG = localStorage.getItem('sp_lang') || 'zh';
+    var LAST_DATA = null;
+
+    function T(k, a, b) {
+        var d = I18N[LANG] || I18N.zh;
+        var s = Object.prototype.hasOwnProperty.call(d, k) ? d[k] : I18N.zh[k];
+        if (s === undefined) return k;
+        if (a !== undefined) s = s.replace('{0}', a);
+        if (b !== undefined) s = s.replace('{1}', b);
+        return s;
+    }
+
+    function applyLang() {
+        document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+        document.title = LANG === 'zh' ? 'ShortParse · 短视频解析' : 'ShortParse · Short Video Parser';
+        var els = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < els.length; i++) els[i].textContent = T(els[i].getAttribute('data-i18n'));
+        var htmls = document.querySelectorAll('[data-i18n-html]');
+        for (var j = 0; j < htmls.length; j++) htmls[j].innerHTML = T(htmls[j].getAttribute('data-i18n-html'));
+        var phs = document.querySelectorAll('[data-i18n-ph]');
+        for (var n = 0; n < phs.length; n++) phs[n].setAttribute('placeholder', T(phs[n].getAttribute('data-i18n-ph')));
+        var alts = document.querySelectorAll('[data-i18n-alt]');
+        for (var m = 0; m < alts.length; m++) alts[m].setAttribute('alt', T(alts[m].getAttribute('data-i18n-alt')));
+        var arias = document.querySelectorAll('[data-i18n-aria]');
+        for (var r = 0; r < arias.length; r++) arias[r].setAttribute('aria-label', T(arias[r].getAttribute('data-i18n-aria')));
+        var lb = document.getElementById('langBtn');
+        if (lb) lb.textContent = LANG === 'zh' ? 'EN' : '中文';
+        if (typeof acctPaint === 'function') acctPaint();
+        if (CK) ckSetBtn(CK.login, CK.exists, CK.count);
+        if (!PG.running && PG.value === 0) {
+            var st = document.getElementById('pgStage');
+            var sb = document.getElementById('pgSub');
+            if (st) st.textContent = T('pg_idle');
+            if (sb) sb.textContent = T('pg_sub_idle');
+        }
+        if (LAST_DATA) renderResult(LAST_DATA);
+    }
+
+    function toggleLang() {
+        LANG = LANG === 'zh' ? 'en' : 'zh';
+        localStorage.setItem('sp_lang', LANG);
+        applyLang();
+    }
+
+    // ===== 赞助弹窗 =====
+    function openSponsor() { document.getElementById('sponsorOverlay').classList.add('open'); }
+    function closeSponsor() { document.getElementById('sponsorOverlay').classList.remove('open'); }
+
+    // ===== 官网账号（内嵌官网登录/注册） =====
+    var OFFICIAL_URL = 'https://shortparse.dpdns.org/';
+    var OFFICIAL_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+    var GUEST_CSS = [
+        'html,body{background:#151317 !important;margin:0 !important;padding:0 !important;overflow-x:hidden !important;}',
+        'body>*:not(#authOverlay):not(script):not(style):not(link){display:none !important;}',
+        '#authOverlay{position:static !important;display:block !important;inset:auto !important;padding:0 !important;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;min-height:100vh !important;overflow:visible !important;}',
+        '#authOverlay .sponsor-head{display:none !important;}',
+        '#authOverlay .auth-box{max-width:none !important;width:100% !important;max-height:none !important;overflow:visible !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;padding:4px 2px 14px !important;box-sizing:border-box !important;}',
+        '#authOverlay .auth-hist{max-height:none !important;}'
+    ].join('');
+    var ACCT = { user: null, ready: false, loading: false, fail: false, checked: false, locked: false, timer: null, maskKey: '', maskRetry: false, maskOpen: false };
+
+    function acctLoadCache() {
+        try {
+            var raw = localStorage.getItem('sp_official_user');
+            if (raw) { var u = JSON.parse(raw); if (u && u.email) ACCT.user = { email: u.email }; }
+        } catch (e) { /* ignore */ }
+        acctPaint();
+    }
+
+    function acctSaveCache() {
+        try {
+            if (ACCT.user && ACCT.user.email) localStorage.setItem('sp_official_user', JSON.stringify({ email: ACCT.user.email }));
+            else localStorage.removeItem('sp_official_user');
+        } catch (e) { /* ignore */ }
+    }
+
+    function acctPaint() {
+        var b = document.getElementById('authBtn');
+        if (b) {
+            if (ACCT.user && ACCT.user.email) { b.textContent = ACCT.user.email; b.title = ACCT.user.email; }
+            else { b.textContent = T('nav_account'); b.title = ''; }
+        }
+        var t = document.getElementById('authTitle');
+        if (t) t.textContent = ACCT.locked ? T('acct_gate_title') : ((ACCT.user && ACCT.user.email) ? T('acct_mine') : T('acct_title'));
+        var note = document.getElementById('authEmbedNote');
+        if (note) note.textContent = ACCT.locked ? T('acct_gate_note') : T('acct_embed_note');
+        var cb = document.getElementById('authCloseBtn');
+        if (cb) cb.hidden = !!ACCT.locked;
+        if (ACCT.maskKey) acctMask(ACCT.maskKey, ACCT.maskRetry, ACCT.maskOpen);
+    }
+
+    function acctMask(textKey, showRetry, showOpen) {
+        var mask = document.getElementById('authMask');
+        var txt = document.getElementById('authMaskText');
+        var btn = document.getElementById('authMaskBtn');
+        var openBtn = document.getElementById('authMaskOpen');
+        if (!mask || !txt) return;
+        ACCT.maskKey = textKey || '';
+        ACCT.maskRetry = !!showRetry;
+        ACCT.maskOpen = !!showOpen;
+        if (!textKey) { mask.hidden = true; return; }
+        mask.hidden = false;
+        txt.textContent = T(textKey);
+        if (btn) { btn.hidden = !showRetry; btn.textContent = T('acct_embed_retry'); }
+        if (openBtn) { openBtn.hidden = !showOpen; openBtn.textContent = T('acct_embed_open'); }
+    }
+
+    function openOfficial() { try { window.open(OFFICIAL_URL, '_blank'); } catch (e) { /* ignore */ } }
+
+    function acctPost(code) {
+        var wv = document.getElementById('authWeb');
+        if (!wv || !ACCT.ready || typeof wv.executeJavaScript !== 'function') return Promise.resolve(null);
+        try {
+            var p = wv.executeJavaScript(code, true);
+            return (p && p.then) ? p : Promise.resolve(p);
+        } catch (e) { return Promise.resolve(null); }
+    }
+
+    function acctGuestPrepare() {
+        var js = "var s=document.getElementById('sp-embed-css');"
+            + "if(!s){s=document.createElement('style');s.id='sp-embed-css';s.textContent=" + JSON.stringify(GUEST_CSS) + ";document.head.appendChild(s);}"
+            + "try{if(typeof openAuth==='function')openAuth();}catch(e){}"
+            + "var p=(typeof loadAccount==='function')?Promise.resolve(loadAccount()).then(function(){if(window.currentUser&&typeof showAccountView==='function'){try{showAccountView();}catch(e){}}return true;}).catch(function(){return false;}):Promise.resolve(true);"
+            + "return p;";
+        return acctPost(js);
+    }
+
+    function acctUnlock() {
+        ACCT.locked = false;
+        var ov = document.getElementById('authOverlay');
+        if (ov) ov.classList.remove('open', 'gate');
+        document.body.classList.remove('sp-locked');
+        acctPaint();
+    }
+
+    function acctLock() {
+        ACCT.locked = true;
+        var ov = document.getElementById('authOverlay');
+        if (ov) ov.classList.add('open', 'gate');
+        document.body.classList.add('sp-locked');
+        acctPaint();
+        acctLoadWeb();
+        if (ACCT.ready) {
+            var p = acctGuestPrepare();
+            if (p && p.then) p.then(function () { acctMask('', false, false); acctSync(); }).catch(function () { acctMask('', false, false); });
+            else acctMask('', false, false);
+            acctSync();
+        }
+        acctStartPoll();
+    }
+
+    function acctSync() {
+        return acctPost("return JSON.stringify(window.currentUser||null);").then(function (raw) {
+            var u = null;
+            if (raw) { try { u = JSON.parse(raw); } catch (e) { u = null; } }
+            var next = (u && u.email) ? u : null;
+            var had = !!(ACCT.user && ACCT.user.email);
+            var has = !!next;
+            var wasChecked = ACCT.checked;
+            ACCT.checked = true;
+            ACCT.user = next;
+            if (has !== had) {
+                acctSaveCache();
+                if (has) showToast(T('acct_logged_in', next.email));
+                else if (wasChecked && !ACCT.locked) showToast(T('acct_logged_out'));
+            }
+            if (has) {
+                if (ACCT.locked) acctUnlock(); else acctPaint();
+            } else {
+                if (!ACCT.locked) acctLock(); else acctPaint();
+            }
+            return next;
+        }).catch(function () { return null; });
+    }
+
+    function acctOnGuestReady() {
+        ACCT.ready = true;
+        ACCT.loading = false;
+        ACCT.fail = false;
+        setTimeout(function () {
+            var p = acctGuestPrepare();
+            var done = function () { acctMask('', false, false); acctSync(); };
+            if (p && p.then) p.then(done).catch(done); else done();
+        }, 250);
+    }
+
+    function acctSetupWeb() {
+        var wv = document.getElementById('authWeb');
+        if (!wv || wv.dataset.bound) return;
+        wv.dataset.bound = '1';
+        wv.setAttribute('useragent', OFFICIAL_UA);
+        wv.addEventListener('dom-ready', acctOnGuestReady);
+        wv.addEventListener('did-fail-load', function (e) {
+            if (!e || e.errorCode === -3) return;
+            if (e.isMainFrame === false) return;
+            ACCT.loading = false;
+            ACCT.ready = false;
+            ACCT.fail = true;
+            acctMask('acct_embed_fail', true, !ACCT.locked);
+        });
+    }
+
+    function acctLoadWeb() {
+        var wv = document.getElementById('authWeb');
+        if (!wv || ACCT.ready || ACCT.loading) return;
+        acctSetupWeb();
+        ACCT.loading = true;
+        ACCT.fail = false;
+        acctMask(ACCT.locked ? 'acct_checking' : 'acct_embed_loading', false, false);
+        wv.setAttribute('src', OFFICIAL_URL);
+    }
+
+    function acctRetry() {
+        var wv = document.getElementById('authWeb');
+        if (!wv) return;
+        if (ACCT.fail) {
+            ACCT.fail = false;
+            ACCT.loading = false;
+            ACCT.ready = false;
+            acctMask(ACCT.locked ? 'acct_checking' : 'acct_embed_loading', false, false);
+            try { wv.reload(); } catch (e) { wv.setAttribute('src', OFFICIAL_URL); }
+        } else if (ACCT.ready) {
+            acctGuestPrepare();
+        }
+    }
+
+    function acctStartPoll() {
+        if (ACCT.timer) return;
+        ACCT.timer = setInterval(function () {
+            var ov = document.getElementById('authOverlay');
+            if (!ov || !ov.classList.contains('open') || !ACCT.ready) return;
+            acctSync();
+        }, 1000);
+    }
+
+    function openAuth() {
+        if (ACCT.locked || !(ACCT.user && ACCT.user.email)) { acctLock(); return; }
+        var ov = document.getElementById('authOverlay');
+        ov.classList.add('open');
+        ov.classList.remove('gate');
+        document.body.classList.remove('sp-locked');
+        acctPaint();
+        acctLoadWeb();
+        if (ACCT.ready) { acctGuestPrepare(); acctSync(); }
+        acctStartPoll();
+    }
+
+    function closeAuth() {
+        if (ACCT.locked) return;
+        var ov = document.getElementById('authOverlay');
+        if (ov) ov.classList.remove('open', 'gate');
+        document.body.classList.remove('sp-locked');
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeSponsor(); closeAuth(); }
+    });
+
+    // ===== 画质选择 =====
+    var Q = { val: parseInt(localStorage.getItem('sp_quality') || '0', 10) || 0 };
+
+    function qPaint() {
+        var pills = document.querySelectorAll('#qPills .q-pill');
+        for (var i = 0; i < pills.length; i++) {
+            var v = parseInt(pills[i].getAttribute('data-q'), 10) || 0;
+            pills[i].classList.toggle('active', v === Q.val);
+        }
+    }
+
+    function qQuery() {
+        return Q.val > 0 ? '&q=' + Q.val : '';
+    }
+
+    (function () {
+        var box = document.getElementById('qPills');
+        if (!box) return;
+        box.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('.q-pill') : null;
+            if (!b) return;
+            Q.val = parseInt(b.getAttribute('data-q'), 10) || 0;
+            localStorage.setItem('sp_quality', String(Q.val));
+            qPaint();
+        });
+    })();
+
+    // ===== 解析进度条 =====
+    var PG = { timer: null, t0: 0, value: 0, running: false, dur: 5 };
+
+    function pgEl(id) { return document.getElementById(id); }
+
+    function pgSetStep(n) {
+        var steps = document.querySelectorAll('#progressCard .pg-step');
+        for (var i = 0; i < steps.length; i++) {
+            steps[i].classList.toggle('done', i < n);
+            steps[i].classList.toggle('active', i === n);
+        }
+    }
+
+    function pgPaint(pct, cls) {
+        PG.value = pct;
+        var fill = pgEl('pgFill');
+        if (!fill) return;
+        fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        fill.className = 'pg-fill' + (cls ? ' ' + cls : '');
+        var label = pgEl('pgPct');
+        if (label) label.textContent = Math.round(pct) + '%';
+    }
+
+    function pgStatus(stage, sub) {
+        if (stage !== undefined) { var a = pgEl('pgStage'); if (a) a.textContent = stage; }
+        if (sub !== undefined) { var b = pgEl('pgSub'); if (b) b.textContent = sub; }
+    }
+
+    /** 各平台解析耗时不均匀，用预估时长控制进度曲线的快慢 */
+    function pgEstimate(url) {
+        if (/youtube|youtu\.be/i.test(url)) return 16;
+        if (/tiktok|instagram|(^|\/\/)x\.com|twitter\.com/i.test(url)) return 10;   // 走 yt-dlp，明显更慢
+        if (/bilibili|b23\.tv/i.test(url)) return 7;
+        if (/kuaishou|toutiao|pipix/i.test(url)) return 6;
+        if (/jimeng|doubao|xiaochuankeji|zuiyou|pipigx|ippzone/i.test(url)) return 5;
+        return 4;
+    }
+
+    function pgPlatform(url) {
+        if (/youtube|youtu\.be/i.test(url)) return 'YouTube';
+        if (/tiktok/i.test(url)) return 'TikTok';
+        if (/instagram/i.test(url)) return 'Instagram';
+        if (/(^|\/\/)x\.com|twitter\.com/i.test(url)) return 'X';
+        if (/bilibili|b23\.tv/i.test(url)) return T('pf_bili');
+        if (/douyin|iesdouyin/i.test(url)) return T('pf_douyin');
+        if (/xiaohongshu|xhslink/i.test(url)) return T('pf_xhs');
+        if (/kuaishou/i.test(url)) return T('pf_ks');
+        if (/weibo/i.test(url)) return T('pf_wb');
+        if (/toutiao/i.test(url)) return T('pf_tt');
+        if (/xiaochuankeji|zuiyou/i.test(url)) return T('pf_zy');
+        if (/jimeng/i.test(url)) return T('pf_jm');
+        if (/doubao\.com/i.test(url)) return T('pf_db');
+        if (/pipix/i.test(url)) return T('pf_ppx');
+        if (/pipigx|ippzone/i.test(url)) return T('pf_ppgx');
+        return T('pf_video');
+    }
+
+    function pgStart(url) {
+        if (PG.timer) { clearInterval(PG.timer); PG.timer = null; }
+        PG.t0 = Date.now();
+        PG.running = true;
+        PG.dur = pgEstimate(url);
+        pgPaint(0, '');
+        pgSetStep(0);
+        pgStatus(T('pg_identify'), T('pg_identified', pgPlatform(url)));
+
+        // 进度卡在首屏外时轻轻带一下，别让用户以为卡住了
+        var card = document.getElementById('progressCard');
+        if (card) {
+            var rect = card.getBoundingClientRect();
+            if (rect.top > window.innerHeight - 80) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        setTimeout(function () {
+            if (!PG.running) return;
+            pgPaint(8, '');
+            pgSetStep(1);
+            pgStatus(T('pg_connecting'), T('pg_ready'));
+        }, 300);
+
+        PG.timer = setInterval(function () {
+            if (!PG.running) return;
+            var el = (Date.now() - PG.t0) / 1000;
+            // 逼近 92% 后停住：没拿到结果就不假装 100%
+            var p = 8 + 84 * (1 - Math.exp(-Math.max(0, el - 0.3) / PG.dur));
+            if (p > 91.5) p = 91.5;
+            if (p > PG.value) pgPaint(p, '');
+            if (el > 1.4) pgSetStep(2);
+            pgStatus(
+                el < 1.4 ? T('pg_connecting') : T('pg_parsing'),
+                el < 1.4 ? T('pg_ready') : T('pg_elapsed', pgPlatform(url), el.toFixed(1))
+            );
+        }, 120);
+    }
+
+    function pgDone(sub) {
+        PG.running = false;
+        if (PG.timer) { clearInterval(PG.timer); PG.timer = null; }
+        var steps = document.querySelectorAll('#progressCard .pg-step');
+        for (var i = 0; i < steps.length; i++) {
+            steps[i].classList.add('done');
+            steps[i].classList.remove('active');
+        }
+        var secs = ((Date.now() - PG.t0) / 1000).toFixed(1);
+        pgPaint(100, 'is-done');
+        pgStatus(T('pg_done'), T('pg_used', secs) + (sub ? ' · ' + sub : ''));
+
+        // 结果在上方：滚出去了就带回来
+        var box = document.getElementById('resultBox');
+        if (box) {
+            var rb = box.getBoundingClientRect();
+            if (rb.top < 0 || !box.classList.contains('show')) {
+                box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    }
+
+    function pgFail(msg) {
+        PG.running = false;
+        if (PG.timer) { clearInterval(PG.timer); PG.timer = null; }
+        var fill = pgEl('pgFill');
+        if (fill) fill.className = 'pg-fill is-error';
+        pgStatus(T('pg_failed'), msg || T('pg_fail_tip'));
+    }
+
+    function pgReset(sub) {
+        PG.running = false;
+        if (PG.timer) { clearInterval(PG.timer); PG.timer = null; }
+        var steps = document.querySelectorAll('#progressCard .pg-step');
+        for (var i = 0; i < steps.length; i++) steps[i].classList.remove('done', 'active');
+        pgPaint(0, '');
+        pgStatus(T('pg_idle'), sub || T('pg_sub_idle'));
+    }
+
+    // ===== 下载进度 =====
+    var DL = { id: null, timer: null, name: '', lastBytes: 0, lastAt: 0, speed: 0 };
+
+    function dlFmt(bytes) {
+        bytes = Number(bytes) || 0;
+        var u = ['B', 'KB', 'MB', 'GB'], i = 0;
+        while (bytes >= 1024 && i < 3) { bytes /= 1024; i++; }
+        return (i === 0 ? Math.round(bytes) : bytes.toFixed(1)) + ' ' + u[i];
+    }
+
+    function dlPanel() { return document.getElementById('dlPanel'); }
+
+    function dlSetBar(pct, cls) {
+        var fill = document.getElementById('dlFill');
+        if (!fill) return;
+        fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        fill.className = 'pg-fill' + (cls ? ' ' + cls : '');
+        var p = document.getElementById('dlPct');
+        if (p) p.textContent = Math.round(pct) + '%';
+    }
+
+    function dlShow(name) {
+        var panel = dlPanel();
+        if (!panel) return;
+        panel.hidden = false;
+        document.getElementById('dlFile').textContent = name || T('dl_file');
+        document.getElementById('dlFail').hidden = true;
+        document.getElementById('dlFail').textContent = '';
+        document.getElementById('dlDone').hidden = true;
+        document.getElementById('dlCancel').hidden = false;
+        document.getElementById('dlSize').textContent = '0 B / —';
+        document.getElementById('dlSpeed').textContent = T('dl_connecting');
+        dlSetBar(0, '');
+    }
+
+    function dlStop() {
+        if (DL.timer) { clearInterval(DL.timer); DL.timer = null; }
+    }
+
+    /** 文件名：标题里的非法字符要清掉，否则 Windows 保存会失败 */
+    function dlSafeName(title, ext) {
+        var s = String(title || 'shortparse').replace(/[\\\/:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim();
+        if (s.length > 60) s = s.slice(0, 60);
+        if (s === '' || /^\.+$/.test(s)) s = 'shortparse';
+        return ext ? s + '.' + ext : s;
+    }
+
+    /** 从 URL 猜扩展名（CDN 地址常常不带后缀） */
+    function dlExtFromUrl(url, fallback) {
+        var m = String(url || '').split('?')[0].match(/\.([a-z0-9]{2,5})$/i);
+        return m ? '.' + m[1].toLowerCase() : fallback;
+    }
+
+    /** 属性值转义（比 textContent 版本多处理引号） */
+    function attr(v) {
+        return escapeHtml(String(v === null || v === undefined ? '' : v))
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    async function dlStart(url, name) {
+        if (!url) { showToast(T('dl_empty_url'), 'error'); return; }
+        if (DL.timer) { showToast(T('dl_busy'), 'error'); return; }
+
+        DL.id = null;
+        DL.name = name || T('dl_file');
+        DL.lastBytes = 0;
+        DL.lastAt = Date.now();
+        DL.speed = 0;
+        dlShow(DL.name);
+
+        try {
+            var resp = await fetch('/api/dl.php?action=start&url=' + encodeURIComponent(url)
+                + '&name=' + encodeURIComponent(name || ''));
+            var data = await resp.json();
+            if (!data || data.code !== 0 || !data.id) {
+                dlFail((data && data.msg) || T('dl_create_fail'));
+                return;
+            }
+            DL.id = data.id;
+        } catch (e) {
+            dlFail(T('dl_no_service', e.message));
+            return;
+        }
+
+        DL.timer = setInterval(dlPoll, 400);
+        dlPoll();
+    }
+
+    async function dlPoll() {
+        if (!DL.id) return;
+        var d = null;
+        try {
+            var r = await fetch('/api/dl.php?action=status&id=' + DL.id);
+            d = await r.json();
+        } catch (e) {
+            return; // 偶发丢包，等下个周期
+        }
+        if (!d || d.code !== 0) return;
+
+        var now = Date.now();
+        var bytes = Number(d.downloaded) || 0;
+        var dt = (now - DL.lastAt) / 1000;
+        if (dt > 0.25) {
+            var inst = (bytes - DL.lastBytes) / dt;
+            DL.speed = DL.speed > 0 ? DL.speed * 0.6 + inst * 0.4 : inst;
+            DL.lastBytes = bytes;
+            DL.lastAt = now;
+        }
+
+        var sizeEl = document.getElementById('dlSize');
+        var speedEl = document.getElementById('dlSpeed');
+        if (sizeEl) {
+            sizeEl.textContent = d.total > 0
+                ? dlFmt(bytes) + ' / ' + dlFmt(d.total)
+                : dlFmt(bytes);
+        }
+        if (speedEl) {
+            speedEl.textContent = d.status === 'done'
+                ? T('dl_done')
+                : (DL.speed > 0 ? dlFmt(DL.speed) + '/s' : T('dl_connecting'));
+        }
+        dlSetBar(Number(d.percent) || 0, d.status === 'done' ? 'is-done' : '');
+        DL.pct = Number(d.percent) || 0;
+
+        // 服务端没给总大小（chunked）：进度条改成来回滑动，别干巴巴停在 0%
+        var fillNow = document.getElementById('dlFill');
+        if (fillNow && d.status === 'running' && !(Number(d.total) > 0)) {
+            fillNow.className = 'pg-fill is-indeterminate';
+            document.getElementById('dlPct').textContent = '…';
+        }
+
+        if (d.status === 'done') {
+            dlStop();
+            document.getElementById('dlFile').textContent = d.name || DL.name;
+            document.getElementById('dlDone').hidden = false;
+            document.getElementById('dlCancel').hidden = true;
+            var save = document.getElementById('dlSave');
+            if (save) {
+                save.href = '/api/dl.php?action=file&id=' + DL.id;
+                save.setAttribute('download', d.name || '');
+            }
+            showToast(T('dl_saved', d.name || ''));
+        } else if (d.status === 'error' || d.status === 'canceled') {
+            dlStop();
+            dlFail(d.message || (d.status === 'canceled' ? T('dl_canceled') : T('dl_failed')));
+        }
+    }
+
+    function dlFail(msg) {
+        dlStop();
+        dlSetBar(DL.pct || 0, 'is-error');
+        var speed = document.getElementById('dlSpeed');
+        if (speed) speed.textContent = T('dl_fail');
+        var box = document.getElementById('dlFail');
+        if (box) { box.hidden = false; box.textContent = T('dl_fail_msg', msg); }
+        var cancel = document.getElementById('dlCancel');
+        if (cancel) cancel.hidden = true;
+    }
+
+    async function dlCancel() {
+        if (!DL.id) return;
+        try { await fetch('/api/dl.php?action=cancel&id=' + DL.id); } catch (e) {}
+        dlStop();
+        var speed = document.getElementById('dlSpeed');
+        if (speed) speed.textContent = T('dl_canceled');
+        var cancel = document.getElementById('dlCancel');
+        if (cancel) cancel.hidden = true;
+    }
+
+    async function dlReveal() {
+        if (!DL.id) return;
+        try {
+            var r = await fetch('/api/dl.php?action=reveal&id=' + DL.id);
+            var d = await r.json();
+            if (d.code !== 0) showToast(T('dl_reveal_fail', d.msg || ''), 'error');
+        } catch (e) {
+            showToast(T('dl_reveal_fail0'), 'error');
+        }
+    }
+
+    // 结果区的下载按钮事件委托（innerHTML 重建后依然有效）
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-dl-url]') : null;
+        if (btn) {
+            e.preventDefault();
+            dlStart(btn.getAttribute('data-dl-url'), btn.getAttribute('data-dl-name'));
+            return;
+        }
+        var act = e.target.closest ? e.target.closest('[data-dl-act]') : null;
+        if (!act) return;
+        var a = act.getAttribute('data-dl-act');
+        if (a === 'reveal') { dlReveal(); }
+        else if (a === 'cancel') { dlCancel(); }
+        else if (a === 'close') { var p = document.getElementById('dlPanel'); if (p) p.hidden = true; }
+    });
+
+    // ===== YouTube Cookies（页面内导入 + 登录态检测，成功后隐藏按钮） =====
+    var CK = { busy: false, login: false, exists: false, count: 0 };
+
+    function ckEl(id) { return document.getElementById(id); }
+
+    function ckMsg(cls, text) {
+        var box = ckEl('cookieMsg');
+        if (!box) return;
+        box.className = 'cookie-msg ' + cls;
+        box.textContent = text;
+    }
+
+    function ckSetBtn(login, exists, count) {
+        CK.login = !!login;
+        CK.exists = !!exists;
+        CK.count = count || 0;
+        var btn = ckEl('cookieBtn');
+        if (!btn) return;
+        if (login) {
+            btn.hidden = true;
+            return;
+        }
+        btn.hidden = false;
+        btn.innerHTML = T('ck_btn') + (exists ? '<span class="dot"></span>' : '');
+        btn.title = exists
+            ? T('ck_btn_t1', CK.count)
+            : T('ck_btn_t2');
+    }
+
+    async function checkCookieState() {
+        try {
+            var r = await fetch('/api/yt_cookies.php?action=status', { cache: 'no-store' });
+            var d = await r.json();
+            if (d && d.code === 200 && d.data) {
+                ckSetBtn(!!d.data.login, !!d.data.exists, d.data.count);
+            }
+        } catch (e) { /* 接口异常时保持按钮可见 */ }
+    }
+
+    function openCookieDialog() {
+        var ov = ckEl('cookieOverlay');
+        if (!ov) return;
+        ov.classList.add('open');
+        ckMsg('info', T('ck_dialog_init'));
+        var ta = ckEl('cookieText');
+        if (ta) setTimeout(function () { ta.focus(); }, 80);
+    }
+
+    function closeCookieDialog() {
+        var ov = ckEl('cookieOverlay');
+        if (ov) ov.classList.remove('open');
+    }
+
+    function onCookieFilePick(input) {
+        var f = input.files && input.files[0];
+        if (!f) return;
+        if (f.size > 2 * 1024 * 1024) {
+            ckMsg('err', T('ck_too_big', Math.round(f.size / 1024)));
+            return;
+        }
+        if (f.size === 0) {
+            ckMsg('err', T('ck_empty_file'));
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+            var ta = ckEl('cookieText');
+            if (ta) ta.value = String(reader.result || '');
+            ckMsg('info', T('ck_read_ok', f.name, f.size));
+        };
+        reader.onerror = function () {
+            ckMsg('err', T('ck_read_fail'));
+        };
+        reader.readAsText(f);
+    }
+
+    async function submitCookies() {
+        if (CK.busy) return;
+        var ta = ckEl('cookieText');
+        var content = ta ? ta.value.trim() : '';
+        if (!content) {
+            ckMsg('err', T('ck_no_content'));
+            return;
+        }
+        CK.busy = true;
+        var btn = ckEl('cookieSaveBtn');
+        if (btn) { btn.disabled = true; btn.textContent = T('ck_checking'); }
+        ckMsg('info', T('ck_validating'));
+        try {
+            var r = await fetch('/api/yt_cookies.php?action=save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                body: content
+            });
+            var d = await r.json();
+            if (d && d.code === 200 && d.data && d.data.login) {
+                var names = (d.data.loginNames || []).join(' / ');
+                ckMsg('ok', T('ck_ok', d.data.count, names ? T('ck_ok_names', names) : ''));
+                ckSetBtn(true, true, d.data.count);
+                showToast(T('ck_saved_toast'));
+                if (ta) ta.value = '';
+                var fi = ckEl('cookieFile');
+                if (fi) fi.value = '';
+                setTimeout(function () { closeCookieDialog(); }, 900);
+            } else {
+                ckMsg('err', T('ck_err', (d && d.msg) || T('ps_failed')));
+                checkCookieState();
+            }
+        } catch (e) {
+            ckMsg('err', T('ck_network_fail', e.message));
+        } finally {
+            CK.busy = false;
+            if (btn) { btn.disabled = false; btn.textContent = T('ck_save'); }
+        }
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var ov = ckEl('cookieOverlay');
+        if (ov && ov.classList.contains('open')) closeCookieDialog();
+    });
+
+    // ===== URL 自动提取 =====
+    function extractUrl(text) {
+        // 匹配 http/https 开头的网址（包括抖音短链等）
+        var match = text.match(/https?:\/\/[^\s\u4e00-\u9fff]+/);
+        return match ? match[0].replace(/[，,。.？?！!、\u2026]+$/, '') : text;
+    }
+
+    // 输入框失焦或输入时自动提取
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlInput = document.getElementById('videoUrl');
+        urlInput.addEventListener('blur', function() {
+            var extracted = extractUrl(this.value);
+            if (extracted !== this.value) this.value = extracted;
+        });
+        urlInput.addEventListener('paste', function() {
+            // 粘贴后延迟执行，等值写入输入框
+            setTimeout(function() {
+                var extracted = extractUrl(urlInput.value);
+                if (extracted !== urlInput.value) urlInput.value = extracted;
+            }, 50);
+        });
+
+        qPaint();
+        acctLoadCache();
+        acctLock();
+        applyLang();
+
+        // 打开页面先查一次：已带登录态就隐藏「添加 Cookies」按钮
+        checkCookieState();
+    });
+
+    // ===== 执行解析 =====
+    async function doParse() {
+        if (ACCT.locked || !(ACCT.user && ACCT.user.email)) { acctLock(); return; }
+        let url = document.getElementById('videoUrl').value.trim();
+        let code = localStorage.getItem('identity_code') || '';
+
+        if (!url) {
+            showToast(T('ps_need_url'), 'error');
+            return;
+        }
+
+        // 自动提取链接（防止用户忘记等失焦）
+        var extracted = extractUrl(url);
+        if (extracted !== url) {
+            document.getElementById('videoUrl').value = extracted;
+            url = extracted;
+        }
+
+        // 显示加载状态
+        const resultBox = document.getElementById('resultBox');
+        const resultContent = document.getElementById('resultContent');
+        const parseBtn = document.getElementById('parseBtn');
+        resultBox.className = 'result-box show';
+        resultContent.innerHTML = '<div class="result-loading"><span class="spinner"></span>' + T('ps_loading') + '</div>';
+        var dlp = document.getElementById('dlPanel');
+        if (dlp) dlp.hidden = true;
+
+        pgStart(url);
+        if (parseBtn) { parseBtn.disabled = true; parseBtn.textContent = T('ps_loading_btn'); }
+
+        try {
+            const resp = await fetch('/api/parse.php?url=' + encodeURIComponent(url)
+                + qQuery()
+                + (code ? '&code=' + encodeURIComponent(code) : ''));
+            const data = await resp.json();
+            if (data && data.code === 200) pgDone();
+            else pgFail(data && data.msg ? data.msg : T('ps_failed'));
+            renderResult(data);
+        } catch (e) {
+            pgFail(T('ps_net_fail'));
+            resultContent.innerHTML = '<div class="result-error">' + T('ps_net_fail_msg', e.message) + '</div>';
+        } finally {
+            if (parseBtn) { parseBtn.disabled = false; parseBtn.textContent = T('btn_parse'); }
+        }
+    }
+
+    // ===== 格式化数字 =====
+    // ===== 刷视频：竖向滑动播放器 =====
+    var feed = { urls: [], built: 0, total: 0, muted: true };
+
+    function openFeed() {
+        if (ACCT.locked || !(ACCT.user && ACCT.user.email)) { acctLock(); return; }
+        var ov = document.getElementById('feedOverlay');
+        ov.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        var input = document.getElementById('feedInput');
+        var cur = (document.getElementById('videoUrl').value || '').trim();
+        if (cur && !input.value) input.value = cur;
+        input.focus();
+    }
+
+    function closeFeed() {
+        var ov = document.getElementById('feedOverlay');
+        ov.classList.remove('open');
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        var vids = document.querySelectorAll('#feedScroll video');
+        for (var i = 0; i < vids.length; i++) { try { vids[i].pause(); } catch (e) {} }
+    }
+
+    function feedUrls(raw) {
+        var found = raw.match(/https?:\/\/[^\s\u4e00-\u9fff"'<>]+/g) || [];
+        var out = [];
+        for (var i = 0; i < found.length; i++) {
+            var u = found[i].replace(/[，,。.？?！!、…]+$/, '');
+            if (out.indexOf(u) === -1) out.push(u);
+        }
+        return out;
+    }
+
+    function feedStatus(msg) {
+        var el = document.getElementById('feedStatus');
+        if (el) el.textContent = msg || '';
+    }
+
+    async function startFeed() {
+        var urls = feedUrls(document.getElementById('feedInput').value || '');
+        if (!urls.length) { feedStatus(T('feed_no_links')); return; }
+
+        var scroll = document.getElementById('feedScroll');
+        scroll.innerHTML = '';
+        document.getElementById('feedSetup').style.display = 'none';
+        document.getElementById('feedEmpty').style.display = 'none';
+        document.getElementById('feedHint').style.display = 'block';
+        document.getElementById('feedHint').textContent = T('feed_hint');
+        feed = { urls: urls, built: 0, total: urls.length, muted: true };
+        document.getElementById('feedProgress').textContent = '0 / ' + urls.length;
+
+        var code = localStorage.getItem('identity_code') || '';
+        var fails = [];
+
+        for (var i = 0; i < urls.length; i++) {
+            document.getElementById('feedProgress').textContent = T('feed_progress', i + 1, urls.length);
+            var item = null;
+            try {
+                var resp = await fetch('/api/parse.php?url=' + encodeURIComponent(urls[i])
+                    + qQuery()
+                    + (code ? '&code=' + encodeURIComponent(code) : ''));
+                var data = await resp.json();
+                if (data && data.code === 200 && data.data) item = data.data;
+                else fails.push((data && data.msg ? data.msg : T('feed_fail')));
+            } catch (e) {
+                fails.push(e.message);
+            }
+            if (!item) continue;
+
+            appendFeedItem(item);
+            if (feed.built === 1) {
+                document.getElementById('feedHint').style.display = 'block';
+                setTimeout(function () { syncActiveFeed(); }, 80);
+            }
+        }
+
+        document.getElementById('feedProgress').textContent = '1 / ' + feed.built;
+        if (!feed.built) {
+            var empty = document.getElementById('feedEmpty');
+            empty.style.display = 'flex';
+            empty.innerHTML = escapeHtml(T('feed_empty')) + '<br><span style="color:rgba(255,255,255,0.35);font-size:0.85em;">'
+                + escapeHtml(fails.slice(0, 2).join(' / ')) + '</span>';
+        }
+    }
+
+    function appendFeedItem(item) {
+        var scroll = document.getElementById('feedScroll');
+        var idx = feed.built;
+        feed.built++;
+
+        var src = item.url || '';
+        if (!src) { feed.built--; return; }
+
+        var sec = document.createElement('section');
+        sec.className = 'feed-item';
+        sec.dataset.src = src;
+        sec.dataset.idx = String(idx);
+
+        var v = document.createElement('video');
+        v.muted = feed.muted;
+        v.loop = true;
+        v.playsInline = true;
+        v.preload = 'metadata';
+        if (item.cover) v.poster = item.cover;
+        v.addEventListener('click', function () {
+            feed.muted = !feed.muted;
+            var all = document.querySelectorAll('#feedScroll video');
+            for (var i = 0; i < all.length; i++) all[i].muted = feed.muted;
+            showToast(feed.muted ? T('feed_muted') : T('feed_unmuted'));
+        });
+        sec.appendChild(v);
+
+        var meta = document.createElement('div');
+        meta.className = 'feed-meta';
+        var author = (item.author && item.author.name) ? item.author.name : '';
+        meta.innerHTML = '<div class="feed-title">' + escapeHtml(item.title || T('feed_untitled')) + '</div>'
+            + '<div class="feed-author">' + escapeHtml(author ? '@' + author : '') + '</div>';
+        sec.appendChild(meta);
+
+        var side = document.createElement('div');
+        side.className = 'feed-side';
+        side.innerHTML = '<a href="' + escapeHtml(src) + '" target="_blank" rel="noopener noreferrer" title="' + attr(T('feed_open_new')) + '">↗</a>'
+            + '<button type="button" title="' + attr(T('feed_mute')) + '">🔇</button>';
+        side.querySelector('button').addEventListener('click', function () {
+            feed.muted = !feed.muted;
+            var all = document.querySelectorAll('#feedScroll video');
+            for (var i = 0; i < all.length; i++) all[i].muted = feed.muted;
+            showToast(feed.muted ? T('feed_muted') : T('feed_unmuted'));
+        });
+        sec.appendChild(side);
+
+        scroll.appendChild(sec);
+        if (feed.built === 1) {
+            setTimeout(function () { syncActiveFeed(); }, 60);
+        }
+    }
+
+    // 根据滚动位置决定哪一条在播（比 IntersectionObserver 更可控）
+    function syncActiveFeed() {
+        var sc = document.getElementById('feedScroll');
+        var items = sc.querySelectorAll('.feed-item');
+        if (!items.length) return;
+        var h = sc.clientHeight || 1;
+        var idx = Math.round(sc.scrollTop / h);
+        if (idx < 0) idx = 0;
+        if (idx > items.length - 1) idx = items.length - 1;
+
+        for (var i = 0; i < items.length; i++) {
+            var v = items[i].querySelector('video');
+            if (!v) continue;
+            if (i === idx) {
+                if (!v.getAttribute('src')) {
+                    v.setAttribute('src', items[i].dataset.src);
+                    try { v.load(); } catch (err) {}
+                }
+                v.muted = feed.muted;
+                var p = v.play();
+                if (p && p.catch) p.catch(function () {});
+            } else if (!v.paused) {
+                try { v.pause(); } catch (err) {}
+            }
+        }
+        document.getElementById('feedProgress').textContent = (idx + 1) + ' / ' + items.length;
+    }
+
+    (function () {
+        var sc = document.getElementById('feedScroll');
+        if (!sc || sc._bound) return;
+        sc._bound = true;
+        var ticking = false;
+        sc.addEventListener('scroll', function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+                ticking = false;
+                syncActiveFeed();
+            });
+        }, { passive: true });
+    })();
+
+    function activateFeedItem(idx) {
+        var scroll = document.getElementById('feedScroll');
+        var el = scroll.children[idx];
+        if (!el) return;
+        scroll.scrollTop = el.offsetTop;
+        syncActiveFeed();
+    }
+
+    document.addEventListener('keydown', function (e) {
+        var ov = document.getElementById('feedOverlay');
+        if (!ov.classList.contains('open')) return;
+        var scroll = document.getElementById('feedScroll');
+        if (e.key === 'Escape') { closeFeed(); return; }
+        if (document.getElementById('feedSetup').style.display !== 'none') return;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            scroll.scrollBy({ top: scroll.clientHeight, behavior: 'smooth' });
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            scroll.scrollBy({ top: -scroll.clientHeight, behavior: 'smooth' });
+        }
+    });
+
+    function fmtNum(n) {        if (n >= 10000) return (n/10000).toFixed(1) + 'w';
+        if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+        return n;
+    }
+
+    // ===== 格式化时长 =====
+    function fmtDuration(sec) {
+        if (!sec) return '';
+        sec = Number(sec);
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    // ===== 渲染解析结果 =====
+    function renderResult(data) {
+        const resultContent = document.getElementById('resultContent');
+
+        if (!data) {
+            LAST_DATA = null;
+            return;
+        }
+        LAST_DATA = data;
+
+        if (data.code !== 200) {
+            var userMsg = data.msg || T('res_failed');
+            resultContent.innerHTML = '<div class="result-error">' + T('ck_err', userMsg) + '</div>';
+            // YouTube 报 Cookie / 登录态 / 机器人校验时，把「添加 Cookies」按钮放出来方便重新导入
+            if (/cookie|登录态|机器人|not a bot/i.test(userMsg)) {
+                var cbtn = document.getElementById('cookieBtn');
+                if (cbtn) cbtn.hidden = false;
+            }
+            return;
+        }
+
+        const d = data.data;
+        let title = d.title || T('res_untitled');
+        let desc = d.desc && d.desc !== d.title ? d.desc : '';
+        let author = d.author || {};
+        let stats = d.stats || {};
+        let type = d.type || 'video';
+        let html = '';
+
+        // ---- 封面图 ----
+        if (d.cover) {
+            html += '<img class="result-cover" src="' + d.cover + '" alt="' + attr(T('res_cover_alt')) + '" onerror="this.style.display=\'none\'" loading="lazy">';
+        }
+
+        // ---- 标题 ----
+        html += '<div class="result-title">📹 ' + escapeHtml(title) + '</div>';
+
+        // ---- 类型标签 + 画质 ----
+        var typeLabel = type;
+        if (type === 'video') typeLabel = T('res_t_video');
+        else if (type === 'image') typeLabel = T('res_t_image');
+        else if (type === 'live') typeLabel = T('res_t_live');
+        html += '<div class="result-meta"><strong>' + T('res_type') + '</strong>' + typeLabel;
+        if (d.quality) {
+            html += '<span class="result-quality">' + escapeHtml(String(d.quality)) + '</span>';
+        }
+        html += '</div>';
+
+        // ---- 描述/文案 ----
+        if (desc) {
+            html += '<div class="result-desc">📝 ' + escapeHtml(desc.substring(0, 200)) + (desc.length > 200 ? '...' : '') + '</div>';
+        }
+
+        // ---- 作者信息 ----
+        var authorName = author.name || author.nickname || '';
+        var authorAvatar = author.avatar || '';
+        var authorId = author.id || '';
+        if (authorName || authorAvatar) {
+            html += '<div class="result-author">';
+            if (authorAvatar) {
+                html += '<img class="result-avatar" src="' + authorAvatar + '" alt="" onerror="this.style.display=\'none\'" loading="lazy">';
+            }
+            html += '<span class="aname">' + escapeHtml(authorName) + '</span>';
+            if (authorId) {
+                html += '<span style="color:rgba(255,255,255,0.35);font-size:0.85em;">ID: ' + escapeHtml(authorId) + '</span>';
+            }
+            html += '</div>';
+        }
+        // ---- 统计数据 ----
+        // 兼容 bugpk API: extra.statistics
+        var extraStats = (d.extra && d.extra.statistics) || {};
+        var statItems = [];
+        var liked = (stats.liked_count !== undefined && stats.liked_count !== null) ? stats.liked_count : (stats.like !== undefined && stats.like !== null ? stats.like : extraStats.digg_count);
+        if (liked !== undefined && liked !== null) statItems.push(['❤️', T('stat_like'), liked]);
+        var commented = (stats.comment_count !== undefined && stats.comment_count !== null) ? stats.comment_count : (stats.comment !== undefined && stats.comment !== null ? stats.comment : extraStats.comment_count);
+        if (commented !== undefined && commented !== null) statItems.push(['💬', T('stat_comment'), commented]);
+        var shared = (stats.share_count !== undefined && stats.share_count !== null) ? stats.share_count : (stats.share !== undefined && stats.share !== null ? stats.share : extraStats.share_count);
+        if (shared !== undefined && shared !== null) statItems.push(['🔄', T('stat_share'), shared]);
+        var played = (stats.play_count !== undefined && stats.play_count !== null) ? stats.play_count : (stats.play !== undefined && stats.play !== null ? stats.play : extraStats.play_count);
+        if (played !== undefined && played !== null && played > 0) statItems.push(['▶️', T('stat_play'), played]);
+        var collected = (stats.collected_count !== undefined && stats.collected_count !== null) ? stats.collected_count : (stats.collect !== undefined && stats.collect !== null ? stats.collect : extraStats.collect_count);
+        if (collected !== undefined && collected !== null && collected > 0) statItems.push(['⭐', T('stat_collect'), collected]);
+        // duration 值可能来自毫秒（bugpk API 返回 duration_ms）
+        // 如果 extra.duration_ms 存在，说明是毫秒单位
+        var dur = d.duration;
+        if (dur !== undefined && dur !== null && dur > 0) {
+            if (d.extra && d.extra.duration_ms !== undefined) {
+                dur = Math.floor(dur / 1000); // 毫秒转秒
+            }
+            if (dur > 0) {
+                statItems.push(['⏱️', T('stat_dur'), fmtDuration(dur)]);
+            }
+        }
+
+        if (statItems.length > 0) {
+            html += '<div class="result-stats">';
+            statItems.forEach(function(item) {
+                html += '<span class="stat-item">' + item[0] + ' ' + escapeHtml(item[1]) + ' <span class="num">' + fmtNum(item[2]) + '</span></span>';
+            });
+            html += '</div>';
+        }
+
+        // ---- 音乐信息 ----
+        if (d.music && (d.music.title || d.music.url)) {
+            html += '<div class="result-music">';
+            if (d.music.cover) {
+                html += '<img class="result-music-cover" src="' + d.music.cover + '" alt="" onerror="this.style.display=\'none\'" loading="lazy">';
+            } else {
+                html += '<div class="music-placeholder">🎵</div>';
+            }
+            html += '<div class="result-music-info">';
+            html += '<div class="mlabel">' + T('res_music') + '</div>';
+            if (d.music.title) html += '<div class="mtitle">' + escapeHtml(d.music.title) + '</div>';
+            if (d.music.author) html += '<div class="mauthor">' + escapeHtml(d.music.author) + '</div>';
+            html += '</div>';
+            html += '</div>';
+        }
+
+        // ---- 下载链接（按钮化：点了走本地下载器，带实时进度） ----
+        var baseName = dlSafeName(title, '');
+        baseName = baseName.replace(/\.+$/, '');
+        html += '<div class="result-actions">';
+        if (d.url) {
+            html += '<button type="button" class="dl-btn" data-dl-url="' + attr(d.url)
+                + '" data-dl-name="' + attr(baseName + '.mp4') + '">' + T('btn_dl_video') + '</button>';
+        }
+        if (d.cover) {
+            html += '<button type="button" class="dl-btn" data-dl-url="' + attr(d.cover)
+                + '" data-dl-name="' + attr(baseName + T('file_cover') + dlExtFromUrl(d.cover, '.jpg')) + '">' + T('btn_dl_cover') + '</button>';
+        }
+        if (d.music && d.music.url) {
+            html += '<button type="button" class="dl-btn" data-dl-url="' + attr(d.music.url)
+                + '" data-dl-name="' + attr(baseName + T('file_music') + dlExtFromUrl(d.music.url, '.mp3')) + '">' + T('btn_dl_music') + '</button>';
+        }
+        if (d.images && d.images.length > 0) {
+            d.images.forEach(function(img, idx) {
+                html += '<button type="button" class="dl-btn" data-dl-url="' + attr(img)
+                    + '" data-dl-name="' + attr(baseName + T('file_img') + (idx + 1) + dlExtFromUrl(img, '.jpg')) + '">' + T('btn_dl_img', idx + 1) + '</button>';
+            });
+        }
+        if (d.live_photo && d.live_photo.length > 0) {
+            d.live_photo.forEach(function(lp, idx) {
+                if (lp.video) {
+                    html += '<button type="button" class="dl-btn" data-dl-url="' + attr(lp.video)
+                        + '" data-dl-name="' + attr(baseName + T('file_live') + (idx + 1) + '.mp4') + '">' + T('btn_dl_live', idx + 1) + '</button>';
+                }
+            });
+        }
+        html += '</div>';
+
+        // ---- 原始URL ----
+        if (d.url) {
+            html += '<div class="result-url">' + d.url + '</div>';
+        }
+
+        // ---- 剩余次数 ----
+        var remaining = null;
+        if (d.identity_info && d.identity_info.daily_remaining !== null) {
+            remaining = d.identity_info.daily_remaining;
+        } else if (d.key_info && d.key_info.daily_remaining !== null) {
+            remaining = d.key_info.daily_remaining;
+        } else if (d.identity_info && d.identity_info.remaining !== null) {
+            remaining = d.identity_info.remaining;
+        }
+        if (remaining !== null) {
+            html += '<div class="result-meta remaining-count" style="margin-top:8px;"><strong>' + T('res_remaining') + '</strong>' + remaining + T('res_times') + '</div>';
+        }
+
+        resultContent.innerHTML = html;
+    }
+
+    // ===== 工具函数 =====
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function showToast(msg, type) {
+        var toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 2500);
+    }
+
+    // 回车触发解析
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target.id === 'videoUrl') {
+            doParse();
+        }
+    });
+    </script>
+</body>
+</html>
