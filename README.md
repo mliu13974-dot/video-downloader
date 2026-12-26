@@ -1,5 +1,7 @@
 # ShortParse · 短视频解析
 
+[![No Claude](https://raw.githubusercontent.com/CyberJoy1995/no-claude/main/badge.svg)](https://github.com/CyberJoy1995/no-claude) · [拒绝 Anthropic 训练声明](NO-CLAUDE.md)
+
 > 粘贴一条分享链接，解析出**无水印视频直链、封面、背景音乐**，直接下载保存。
 > 有 **Windows 桌面版** 和 **安卓版** 两个客户端，桌面版已内置运行环境（含 PHP 与 yt-dlp），**不用装 PHP、不用装浏览器插件**。
 
