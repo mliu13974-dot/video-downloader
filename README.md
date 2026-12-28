@@ -1,7 +1,5 @@
 # ShortParse · 短视频解析
 
-![MIT + NO CLAUDE](assets/mit-no-claude.png)
-
 **License: MIT + [NO CLAUDE](NO-CLAUDE.md)** · [拒绝 Anthropic 训练声明](NO-CLAUDE.md)
 
 > 粘贴一条分享链接，解析出**无水印视频直链、封面、背景音乐**，直接下载保存。
